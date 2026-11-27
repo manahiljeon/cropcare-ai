@@ -1,4 +1,5 @@
 from fastapi import FastAPI, UploadFile, File
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(title="CropCare AI")
 
@@ -17,3 +18,4 @@ async def predict(crop: str, file: UploadFile = File(...)):
         "severity_level": "Moderate",
         "advice": "Yeh nakli salah hai, asli RAG baad mein judega."
     }
+app.mount("/app", StaticFiles(directory="frontend", html=True), name="frontend")
