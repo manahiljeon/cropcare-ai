@@ -13,6 +13,8 @@
     button { background: #2e6b34; color: white; border: none; border-radius: 8px; cursor: pointer; margin-top: 18px; }
     #result { margin-top: 20px; padding: 15px; background: #eaf5ea; border-radius: 8px; display: none; }
     img { max-width: 100%; margin-top: 10px; border-radius: 8px; }
+    audio { width: 100%; margin-top: 10px; }
+    .urdu { direction: rtl; text-align: right; font-size: 18px; line-height: 1.8; display: block; margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -50,21 +52,23 @@
       if (!file) { alert("Pehle tasveer chuno"); return; }
 
       box.style.display = "block";
-      box.innerText = "Check ho raha hai...";
+      box.innerText = "Check ho raha hai... (awaz banne mein kuch second lagte hain)";
 
       const data = new FormData();
       data.append("file", file);
 
       try {
         const res = await fetch("/predict?crop=" + crop, { method: "POST", body: data });
+        if (!res.ok) { throw new Error("Server error " + res.status); }
         const r = await res.json();
         box.innerHTML =
           "<b>Beemari:</b> " + r.disease + "<br>" +
           "<b>Confidence:</b> " + Math.round(r.confidence * 100) + "%<br>" +
           "<b>Severity:</b> " + r.severity_percent + "% (" + r.severity_level + ")<br>" +
-          "<b>Salah:</b> " + r.advice;
+          "<b>Salah:</b><span class='urdu'>" + r.advice + "</span>" +
+          "<audio controls src='" + r.audio_url + "'></audio>";
       } catch (e) {
-        box.innerText = "Masla aaya. Server chal raha hai?";
+        box.innerText = "Masla aaya. Server chal raha hai? (" + e.message + ")";
       }
     }
   </script>
