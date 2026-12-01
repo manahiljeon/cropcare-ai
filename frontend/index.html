@@ -63,7 +63,7 @@
         const r = await res.json();
         box.innerHTML =
           "<b>Beemari:</b> " + r.disease + "<br>" +
-          "<b>Confidence:</b> " + Math.round(r.confidence * 100) + "%<br>" +
+          "<b>Confidence:</b> " + (r.confidence ? Math.round(r.confidence * 100) + "%" : "n/a") + "<br>" +
           "<b>Severity:</b> " + r.severity_percent + "% (" + r.severity_level + ")<br>" +
           "<b>Salah:</b><span class='urdu'>" + r.advice + "</span>" +
           "<audio controls src='" + r.audio_url + "'></audio>";
