@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CropCare AI</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 480px; margin: 30px auto; padding: 0 15px; background: #f3f8f3; }
+    h1 { color: #2e6b34; text-align: center; }
+    .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+    label { font-weight: bold; display: block; margin-top: 12px; }
+    select, input, button { width: 100%; padding: 10px; margin-top: 6px; font-size: 16px; }
+    button { background: #2e6b34; color: white; border: none; border-radius: 8px; cursor: pointer; margin-top: 18px; }
+    #result { margin-top: 20px; padding: 15px; background: #eaf5ea; border-radius: 8px; display: none; }
+    img { max-width: 100%; margin-top: 10px; border-radius: 8px; }
+    audio { width: 100%; margin-top: 10px; }
+    .urdu { direction: rtl; text-align: right; font-size: 18px; line-height: 1.8; display: block; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <h1>CropCare AI</h1>
+  <div class="card">
+    <label>Fasal chuno</label>
+    <select id="crop">
+      <option value="wheat">Wheat (Gandum)</option>
+      <option value="sugarcane">Sugarcane (Ganna)</option>
+    </select>
+
+    <label>Patte ki tasveer</label>
+    <input type="file" id="file" accept="image/*">
+    <img id="preview" style="display:none">
+
+    <button onclick="analyze()">Check Karo</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    document.getElementById("file").addEventListener("change", function () {
+      const f = this.files[0];
+      if (f) {
+        const p = document.getElementById("preview");
+        p.src = URL.createObjectURL(f);
+        p.style.display = "block";
+      }
+    });
+
+    async function analyze() {
+      const crop = document.getElementById("crop").value;
+      const file = document.getElementById("file").files[0];
+      const box = document.getElementById("result");
+      if (!file) { alert("Pehle tasveer chuno"); return; }
+
+      box.style.display = "block";
+      box.innerText = "Check ho raha hai... (awaz banne mein kuch second lagte hain)";
+
+      const data = new FormData();
+      data.append("file", file);
+
+      try {
+        const res = await fetch("/predict?crop=" + crop, { method: "POST", body: data });
+        if (!res.ok) { throw new Error("Server error " + res.status); }
+        const r = await res.json();
+        box.innerHTML =
+          "<b>Beemari:</b> " + r.disease + "<br>" +
+          "<b>Confidence:</b> " + (r.confidence ? Math.round(r.confidence * 100) + "%" : "n/a") + "<br>" +
+          "<b>Severity:</b> " + r.severity_percent + "% (" + r.severity_level + ")<br>" +
+          "<b>Salah:</b><span class='urdu'>" + r.advice + "</span>" +
+          "<audio controls src='" + r.audio_url + "'></audio>";
+      } catch (e) {
+        box.innerText = "Masla aaya. Server chal raha hai? (" + e.message + ")";
+      }
+    }
+  </script>
+</body>
+</html>
