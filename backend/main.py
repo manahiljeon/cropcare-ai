@@ -13,9 +13,9 @@ try:
 except Exception:
     estimate_severity = None
 try:
-    from backend.classifier import predict_sugarcane
+    from backend.classifier import predict_crop
 except Exception:
-    predict_sugarcane = None
+    predict_crop = None
 
 CONF_MIN = 0.70
 AUDIO_DIR = "audio"
@@ -40,21 +40,23 @@ def run_pipeline(crop, image_bytes):
         pct, level = estimate_severity(image_bytes)
     severity_line = f"متاثرہ حصہ تقریباً {int(pct)} فیصد ہے اور شدت {LEVEL_UR[level]} ہے۔ "
 
-    low = False
-    if crop == "sugarcane" and predict_sugarcane:
-        disease, conf = predict_sugarcane(image_bytes)
-        demo = False
-        if disease is None or conf < CONF_MIN:
-            low = True
-            disease = disease or "Unknown"
-            advice = ("ماڈل کو بیماری کے بارے میں یقین نہیں ہے۔ "
-                      "براہ کرم زرعی ماہر یا محکمہ زراعت سے رجوع کریں۔")
-        else:
-            advice = severity_line + get_advice_urdu(disease, level)
+    low, demo = False, False
+    try:
+        disease, conf = predict_crop(crop, image_bytes)
+    except Exception:
+        disease, conf, demo = "Unknown", 0.0, True
+
+    if demo:
+        advice = "اس فصل کا ماڈل ابھی دستیاب نہیں۔ براہ کرم زرعی ماہر سے رجوع کریں۔"
+    elif disease is None or conf < CONF_MIN:
+        low = True
+        disease = disease or "Unknown"
+        advice = ("ماڈل کو بیماری کے بارے میں یقین نہیں ہے۔ "
+                  "براہ کرم زرعی ماہر یا محکمہ زراعت سے رجوع کریں۔")
+    elif disease.lower() == "healthy":
+        advice = "تصویر میں پودا صحت مند نظر آتا ہے۔ فصل کی باقاعدہ نگرانی جاری رکھیں۔"
     else:
-        # wheat ka classifier abhi tayyar nahi
-        disease, conf, demo = "Yellow Rust", 0.0, True
-        advice = severity_line + get_advice_urdu("Yellow Rust", level)
+        advice = severity_line + get_advice_urdu(disease, level)
 
     filename = f"advice_{uuid.uuid4().hex[:8]}.mp3"
     text_to_urdu_audio(advice, filename)
