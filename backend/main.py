@@ -1,7 +1,10 @@
 import os
 import uuid
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 from backend.voice import text_to_urdu_audio
 from backend.advice import get_advice_urdu
 
@@ -15,50 +18,108 @@ except Exception:
     predict_sugarcane = None
 
 CONF_MIN = 0.70
-os.makedirs("audio", exist_ok=True)
+AUDIO_DIR = "audio"
+os.makedirs(AUDIO_DIR, exist_ok=True)
 
 app = FastAPI(title="CropCare AI")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 LEVEL_UR = {"Mild": "ہلکی", "Moderate": "درمیانی", "Severe": "شدید", "Unknown": "نامعلوم"}
+ALLOWED_CROPS = {"wheat", "sugarcane"}
+DEMO_USER = {"email": "test@cropcare.com", "password": "Test1234", "name": "Demo Farmer"}
 
-@app.get("/")
-def home():
-    return {"message": "CropCare AI backend chal raha hai"}
 
-@app.post("/predict")
-async def predict(crop: str, file: UploadFile = File(...)):
-    image_bytes = await file.read()
+class LoginRequest(BaseModel):
+    email: str
+    password: str
 
+
+def run_pipeline(crop, image_bytes):
     pct, level = 0.0, "Unknown"
     if estimate_severity:
         pct, level = estimate_severity(image_bytes)
     severity_line = f"متاثرہ حصہ تقریباً {int(pct)} فیصد ہے اور شدت {LEVEL_UR[level]} ہے۔ "
 
+    low = False
     if crop == "sugarcane" and predict_sugarcane:
-        disease, confidence = predict_sugarcane(image_bytes)
-        if disease is None or confidence < CONF_MIN:
-            disease = f"{disease} (low confidence)"
-            advice_ur = ("ماڈل کو بیماری کے بارے میں یقین نہیں ہے۔ "
-                         "براہ کرم زرعی ماہر یا محکمہ زراعت سے رجوع کریں۔")
+        disease, conf = predict_sugarcane(image_bytes)
+        demo = False
+        if disease is None or conf < CONF_MIN:
+            low = True
+            disease = disease or "Unknown"
+            advice = ("ماڈل کو بیماری کے بارے میں یقین نہیں ہے۔ "
+                      "براہ کرم زرعی ماہر یا محکمہ زراعت سے رجوع کریں۔")
         else:
-            advice_ur = severity_line + get_advice_urdu(disease, level)
+            advice = severity_line + get_advice_urdu(disease, level)
     else:
-        # wheat ka classifier abhi tayyar nahi, placeholder
-        disease, confidence = "Yellow Rust (placeholder)", 0.0
-        advice_ur = severity_line + get_advice_urdu("Yellow Rust", level)
+        # wheat ka classifier abhi tayyar nahi
+        disease, conf, demo = "Yellow Rust", 0.0, True
+        advice = severity_line + get_advice_urdu("Yellow Rust", level)
 
     filename = f"advice_{uuid.uuid4().hex[:8]}.mp3"
-    text_to_urdu_audio(advice_ur, filename)
+    text_to_urdu_audio(advice, filename)
+    return {"disease": disease, "conf": conf, "pct": pct, "level": level,
+            "advice": advice, "audio": filename, "low": low, "demo": demo}
 
+
+@app.get("/")
+def home():
+    return {"message": "CropCare AI backend chal raha hai"}
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/api/auth/login")
+def login(data: LoginRequest):
+    if data.email != DEMO_USER["email"] or data.password != DEMO_USER["password"]:
+        raise HTTPException(status_code=401, detail="Email ya password galat hai.")
+    return {"success": True, "message": "Login successful (demo account).",
+            "user_name": DEMO_USER["name"]}
+
+
+@app.post("/api/diagnose")
+async def diagnose(crop: str = Form(...), image: UploadFile = File(...)):
+    crop = crop.lower()
+    if crop not in ALLOWED_CROPS:
+        raise HTTPException(status_code=400, detail="Crop sirf wheat ya sugarcane ho sakti hai.")
+    r = run_pipeline(crop, await image.read())
     return {
+        "is_demo": r["demo"],
         "crop": crop,
-        "disease": disease,
-        "confidence": confidence,
-        "severity_percent": pct,
-        "severity_level": level,
-        "advice": advice_ur,
-        "audio_url": f"/audio/{filename}"
+        "disease": r["disease"],
+        "confidence": round(r["conf"] * 100, 1),
+        "affected_area": r["pct"],
+        "severity": r["level"],
+        "low_confidence": r["low"],
+        "advice": r["advice"],
+        "audio_file": f"/api/audio/{r['audio']}",
     }
 
-app.mount("/audio", StaticFiles(directory="audio"), name="audio")
+
+@app.get("/api/audio/{filename}")
+def get_audio(filename: str):
+    path = os.path.join(AUDIO_DIR, os.path.basename(filename))
+    if not os.path.isfile(path):
+        raise HTTPException(status_code=404, detail="Audio file nahi mili.")
+    return FileResponse(path, media_type="audio/mpeg")
+
+
+# purana simple demo page (demo.html) isi pipeline se chalta hai
+@app.post("/predict")
+async def predict(crop: str, file: UploadFile = File(...)):
+    r = run_pipeline(crop.lower(), await file.read())
+    return {
+        "crop": crop,
+        "disease": r["disease"] + (" (low confidence)" if r["low"] else ""),
+        "confidence": r["conf"],
+        "severity_percent": r["pct"],
+        "severity_level": r["level"],
+        "advice": r["advice"],
+        "audio_url": f"/api/audio/{r['audio']}",
+    }
+
+
 app.mount("/app", StaticFiles(directory="frontend", html=True), name="frontend")
