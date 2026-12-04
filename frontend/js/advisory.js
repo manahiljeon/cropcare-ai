@@ -1,3 +1,4 @@
+
 /* =========================================================
    CropCare AI – advisory.js
    1. Show the advice from the backend (saved by diagnosis.js)
@@ -26,7 +27,16 @@
   // ---------- Header and advice ----------
   if (result) {
     const cropText = result.crop ? result.crop.charAt(0).toUpperCase() + result.crop.slice(1) : '--';
-    document.getElementById('advisoryDisease').textContent = result.disease || '--';
+
+    // Disease name: be honest about demo placeholders and low confidence
+    let diseaseName = result.disease || '--';
+    if (result.is_demo) {
+      diseaseName = diseaseName + ' (demo placeholder)';
+    } else if (result.low_confidence) {
+      diseaseName = 'Uncertain, maybe ' + diseaseName;
+    }
+
+    document.getElementById('advisoryDisease').textContent = diseaseName;
     document.getElementById('advisoryCrop').textContent = cropText;
     document.getElementById('advisorySeverity').textContent = (result.severity || '--') + ' severity';
 

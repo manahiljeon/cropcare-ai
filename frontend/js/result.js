@@ -53,18 +53,27 @@
       text.textContent = 'Severe infection. Please contact a local agriculture expert quickly.';
     } else if (level === 'moderate') {
       text.textContent = 'Moderate infection. Follow the advisory and monitor the field.';
-    } else {
+    } else if (level === 'mild') {
       text.textContent = 'Mild infection. Monitor the crop and follow prevention tips.';
+    } else {
+      text.textContent = 'Severity could not be estimated. Please try a clear close-up photo of one leaf.';
     }
   }
 
-  // Confidence message (good or low)
-  function showConfidenceNote(confidence) {
+  // Confidence message (good, low, or demo)
+  function showConfidenceNote(data) {
     const note = document.getElementById('confidenceNote');
     const text = document.getElementById('confidenceNoteText');
     if (!note || !text) return;
 
-    const isLow = clampPercent(confidence) < LOW_CONFIDENCE_LIMIT;
+    if (data.is_demo) {
+      note.className = 'confidence-note is-low';
+      note.hidden = false;
+      text.textContent = 'Demo placeholder: the disease classifier for this crop is not integrated yet. Do not use this result for decisions.';
+      return;
+    }
+
+    const isLow = data.low_confidence === true || clampPercent(data.confidence) < LOW_CONFIDENCE_LIMIT;
     note.className = 'confidence-note' + (isLow ? ' is-low' : '');
     note.hidden = false;
     text.textContent = isLow
@@ -76,20 +85,33 @@
   function renderResult(data) {
     const cropText = data.crop ? data.crop.charAt(0).toUpperCase() + data.crop.slice(1) : '--';
     document.getElementById('cropName').textContent = cropText;
-    document.getElementById('diseaseName').textContent = data.disease || '--';
+
+    // Disease name: be honest about demo placeholders and low confidence
+    let diseaseName = data.disease || '--';
+    if (data.is_demo) {
+      diseaseName = diseaseName + ' (demo placeholder)';
+    } else if (data.low_confidence) {
+      diseaseName = 'Uncertain, maybe ' + diseaseName;
+    }
+    document.getElementById('diseaseName').textContent = diseaseName;
 
     setMeter('confidenceFill', 'confidenceMeter', 'confidenceText', data.confidence);
     setMeter('areaFill', 'areaMeter', 'areaText', data.affected_area);
+
+    // Wheat placeholder has no real confidence value
+    if (data.is_demo) {
+      document.getElementById('confidenceText').textContent = 'n/a';
+    }
 
     const pill = document.getElementById('severityPill');
     pill.textContent = data.severity || '--';
     pill.className = 'severity-pill sev-' + String(data.severity || '').toLowerCase();
 
     showSeverityBanner(data.severity);
-    showConfidenceNote(data.confidence);
+    showConfidenceNote(data);
 
     // Old warning box (kept for safety)
-    if (clampPercent(data.confidence) < LOW_CONFIDENCE_LIMIT) {
+    if (!data.is_demo && (data.low_confidence === true || clampPercent(data.confidence) < LOW_CONFIDENCE_LIMIT)) {
       document.getElementById('lowConfidenceWarning').hidden = false;
     }
 
