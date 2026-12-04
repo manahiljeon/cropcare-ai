@@ -2,75 +2,268 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CropCare AI</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 480px; margin: 30px auto; padding: 0 15px; background: #f3f8f3; }
-    h1 { color: #2e6b34; text-align: center; }
-    .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
-    label { font-weight: bold; display: block; margin-top: 12px; }
-    select, input, button { width: 100%; padding: 10px; margin-top: 6px; font-size: 16px; }
-    button { background: #2e6b34; color: white; border: none; border-radius: 8px; cursor: pointer; margin-top: 18px; }
-    #result { margin-top: 20px; padding: 15px; background: #eaf5ea; border-radius: 8px; display: none; }
-    img { max-width: 100%; margin-top: 10px; border-radius: 8px; }
-    audio { width: 100%; margin-top: 10px; }
-    .urdu { direction: rtl; text-align: right; font-size: 18px; line-height: 1.8; display: block; margin-top: 6px; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>CropCare AI | Wheat & Sugarcane Disease Detection</title>
+  <meta name="description" content="CropCare AI is an AI-powered crop health assistant for wheat and sugarcane farmers in Bhakkar. Detect disease, estimate severity and get Urdu advisory.">
+  <meta name="author" content="CropCare AI – Thal University Bhakkar">
+  <meta name="theme-color" content="#123D2B">
+
+  <link rel="icon" href="assets/images/cropcare-logo.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
+
 <body>
-  <h1>CropCare AI</h1>
-  <div class="card">
-    <label>Fasal chuno</label>
-    <select id="crop">
-      <option value="wheat">Wheat (Gandum)</option>
-      <option value="sugarcane">Sugarcane (Ganna)</option>
-    </select>
 
-    <label>Patte ki tasveer</label>
-    <input type="file" id="file" accept="image/*">
-    <img id="preview" style="display:none">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <button onclick="analyze()">Check Karo</button>
+  <!-- ================= NAVBAR ================= -->
+  <header class="site-header">
+    <nav class="navbar container" aria-label="Main navigation">
 
-    <div id="result"></div>
-  </div>
+      <a href="index.html" class="brand" aria-label="CropCare AI home">
+        <img src="assets/images/cropcare-logo.png" alt="CropCare AI logo" class="brand-logo" width="160" height="48">
+      </a>
 
-  <script>
-    document.getElementById("file").addEventListener("change", function () {
-      const f = this.files[0];
-      if (f) {
-        const p = document.getElementById("preview");
-        p.src = URL.createObjectURL(f);
-        p.style.display = "block";
-      }
-    });
+      <button class="menu-toggle" id="menuToggle" type="button"
+              aria-label="Open navigation menu" aria-expanded="false" aria-controls="primaryNav">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+      </button>
 
-    async function analyze() {
-      const crop = document.getElementById("crop").value;
-      const file = document.getElementById("file").files[0];
-      const box = document.getElementById("result");
-      if (!file) { alert("Pehle tasveer chuno"); return; }
+      <ul class="nav-links" id="primaryNav">
+        <li><a href="#home" class="nav-link">Home</a></li>
+        <li><a href="#crops" class="nav-link">Crops</a></li>
+        <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
+        <li><a href="#features" class="nav-link">Features</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li class="nav-cta"><a href="login.html" class="btn btn-outline">Login</a></li>
+        <li class="nav-cta"><a href="register.html" class="btn btn-primary">Get Started</a></li>
+      </ul>
 
-      box.style.display = "block";
-      box.innerText = "Check ho raha hai... (awaz banne mein kuch second lagte hain)";
+    </nav>
+  </header>
 
-      const data = new FormData();
-      data.append("file", file);
+  <main id="main-content">
 
-      try {
-        const res = await fetch("/predict?crop=" + crop, { method: "POST", body: data });
-        if (!res.ok) { throw new Error("Server error " + res.status); }
-        const r = await res.json();
-        box.innerHTML =
-          "<b>Beemari:</b> " + r.disease + "<br>" +
-          "<b>Confidence:</b> " + (r.confidence ? Math.round(r.confidence * 100) + "%" : "n/a") + "<br>" +
-          "<b>Severity:</b> " + r.severity_percent + "% (" + r.severity_level + ")<br>" +
-          "<b>Salah:</b><span class='urdu'>" + r.advice + "</span>" +
-          "<audio controls src='" + r.audio_url + "'></audio>";
-      } catch (e) {
-        box.innerText = "Masla aaya. Server chal raha hai? (" + e.message + ")";
-      }
-    }
-  </script>
+    <!-- ================= HERO ================= -->
+    <section id="home" class="hero-split" aria-labelledby="hero-title">
+      <div class="container hero-split-grid">
+
+        <div class="hero-text">
+          <span class="badge-dark">Academic Prototype · Thal University Bhakkar</span>
+          <h1 id="hero-title">Healthy Crops,<br>Better Tomorrow</h1>
+          <p class="hero-lead">
+            AI-powered solution for crop disease detection and smart advisory,
+            built for wheat and sugarcane farmers in Bhakkar.
+          </p>
+          <div class="hero-buttons">
+            <a href="diagnosis.html" class="btn btn-primary btn-large">
+              <i class="fa-solid fa-camera" aria-hidden="true"></i> Start Diagnosis
+            </a>
+            <a href="#how-it-works" class="btn btn-outline btn-large">How It Works</a>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-art">
+            <div class="hero-art-circle">
+              <i class="fa-solid fa-wheat-awn"></i>
+            </div>
+            <div class="hero-chip chip-1">
+              <i class="fa-solid fa-check" aria-hidden="true"></i> Early detection
+            </div>
+            <div class="hero-chip chip-2">
+              <i class="fa-solid fa-volume-high" aria-hidden="true"></i> Urdu advisory
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= CROPS ================= -->
+    <section class="section" id="crops" aria-labelledby="crops-title">
+      <div class="container">
+        <header class="section-header">
+          <h2 id="crops-title" class="section-title">Crops We Support</h2>
+          <p class="section-subtitle">Focused on the major crops of the Bhakkar region.</p>
+        </header>
+
+        <div class="grid grid-2">
+          <article class="card crop-card">
+            <div class="crop-icon" aria-hidden="true"><i class="fa-solid fa-wheat-awn"></i></div>
+            <h3>Wheat</h3>
+            <ul class="tag-list" aria-label="Wheat disease classes">
+              <li>Yellow / Stripe Rust</li>
+              <li>Brown / Leaf Rust</li>
+              <li>Powdery Mildew</li>
+              <li>Healthy</li>
+            </ul>
+          </article>
+
+          <article class="card crop-card">
+            <div class="crop-icon" aria-hidden="true"><i class="fa-solid fa-leaf"></i></div>
+            <h3>Sugarcane</h3>
+            <ul class="tag-list" aria-label="Sugarcane disease classes">
+              <li>Red Rot</li>
+              <li>Mosaic</li>
+              <li>Rust</li>
+              <li>Yellow Leaf Disease</li>
+              <li>Healthy</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HOW IT WORKS ================= -->
+    <section class="section section-cream" id="how-it-works" aria-labelledby="how-title">
+      <div class="container">
+        <header class="section-header">
+          <h2 id="how-title" class="section-title">How It Works</h2>
+          <p class="section-subtitle">From a leaf photo to practical advice in four steps.</p>
+        </header>
+
+        <ol class="flow-row">
+          <li class="flow-step">
+            <span class="flow-icon" aria-hidden="true"><i class="fa-solid fa-leaf"></i></span>
+            <h3>Upload Leaf Photo</h3>
+            <p>Choose wheat or sugarcane and add a clear leaf image.</p>
+          </li>
+          <li class="flow-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></li>
+          <li class="flow-step">
+            <span class="flow-icon" aria-hidden="true"><i class="fa-solid fa-microscope"></i></span>
+            <h3>AI Analysis</h3>
+            <p>The model predicts the disease and estimates the affected area.</p>
+          </li>
+          <li class="flow-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></li>
+          <li class="flow-step">
+            <span class="flow-icon" aria-hidden="true"><i class="fa-solid fa-lightbulb"></i></span>
+            <h3>Get Advice</h3>
+            <p>Read treatment and prevention guidance, or listen in Urdu.</p>
+          </li>
+          <li class="flow-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></li>
+          <li class="flow-step">
+            <span class="flow-icon" aria-hidden="true"><i class="fa-solid fa-seedling"></i></span>
+            <h3>Healthy Crops</h3>
+            <p>Act early to protect yield and reduce crop loss.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= FEATURES ================= -->
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <header class="section-header">
+          <h2 id="features-title" class="section-title">Key Features</h2>
+          <p class="section-subtitle">Built for farmers with limited technical experience.</p>
+        </header>
+
+        <div class="grid grid-3">
+          <article class="card feature-card">
+            <div class="feature-icon" aria-hidden="true"><i class="fa-solid fa-microscope"></i></div>
+            <h3>Disease Detection</h3>
+            <p>Identifies selected diseases from leaf images, with a confidence score.</p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-icon" aria-hidden="true"><i class="fa-solid fa-chart-simple"></i></div>
+            <h3>Severity Estimation</h3>
+            <p>Shows the percentage of leaf area affected and a Mild, Moderate or Severe category.</p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></div>
+            <h3>Trusted Advisory</h3>
+            <p>Guidance drawn from a curated agricultural knowledge base.</p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-icon" aria-hidden="true"><i class="fa-solid fa-volume-high"></i></div>
+            <h3>Urdu Voice Output</h3>
+            <p>Advice is also available as spoken Urdu audio.</p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-icon" aria-hidden="true"><i class="fa-solid fa-clock-rotate-left"></i></div>
+            <h3>Diagnosis History</h3>
+            <p>Save and review previous reports at any time.</p>
+          </article>
+
+          <article class="card feature-card">
+            <div class="feature-icon" aria-hidden="true"><i class="fa-solid fa-mobile-screen"></i></div>
+            <h3>Works on Any Device</h3>
+            <p>Designed for phones, tablets and laptops.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ABOUT ================= -->
+    <section class="section section-cream" id="about" aria-labelledby="about-title">
+      <div class="container about">
+        <header class="section-header">
+          <h2 id="about-title" class="section-title">About CropCare AI</h2>
+        </header>
+
+        <p>
+          CropCare AI is a Final Year Project developed by students of the Department of
+          Computer Science &amp; Information Technology, Thal University Bhakkar. The system aims
+          to help smallholder farmers identify crop diseases early and understand the next steps.
+        </p>
+
+        <p class="notice" role="note">
+          <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+          CropCare AI is an academic prototype. It supports decision-making and does not replace
+          professional agricultural or plant-pathology advice.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+
+      <div class="footer-brand">
+        <div class="footer-logo-wrap">
+          <img src="assets/images/cropcare-logo.png" alt="CropCare AI logo" width="160" height="48" loading="lazy">
+        </div>
+        <p>AI-powered crop health assistant for the farmers of Bhakkar.</p>
+      </div>
+
+      <nav aria-label="Footer quick links">
+        <h2 class="footer-heading">Quick Links</h2>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Account links">
+        <h2 class="footer-heading">Account</h2>
+        <ul>
+          <li><a href="login.html">Login</a></li>
+          <li><a href="register.html">Register</a></li>
+        </ul>
+      </nav>
+
+      <div>
+        <h2 class="footer-heading">Institution</h2>
+        <p>Department of Computer Science &amp; IT<br>Thal University Bhakkar, Punjab, Pakistan</p>
+      </div>
+
+    </div>
+
+    <p class="copyright">&copy; 2026 CropCare AI. Final Year Project, academic prototype.</p>
+  </footer>
+
+  <script src="js/main.js" defer></script>
 </body>
 </html>
