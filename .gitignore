@@ -1,6 +1,18 @@
+# Python
 venv/
+.venv/
 __pycache__/
 *.pyc
 .env
+
+# Generated files (not for GitHub)
+audio/
 uploads/
+backend/uploads/
 *.mp3
+
+# Editor and system
+.vscode/
+.DS_Store
+Thumbs.db
+node_modules/
