@@ -1,66 +1,248 @@
-# CropCare AI
+# CropCare AI – AI-Powered Crop Health Assistant
 
-AI-powered crop health assistant for wheat and sugarcane: disease detection, severity estimation, and RAG-based advisory with Urdu voice output.
+CropCare AI is a Final Year Project focused on helping farmers identify crop diseases through leaf images and receive simple agricultural guidance in Urdu.
 
-Final Year Project, Thal University Bhakkar (BS IT, Fall 2023-2027)
-Supervisor: Tariq Mahmood Danish
+The initial project focuses on **Wheat and Sugarcane** and aims to make crop disease information easier to understand and access.
 
-## Group Members
-- Aleena Aslam (ITECF23BSS14)
-- Jawaria (ITECF23BSS26)
-- Manahil Shakeel (ITECF23BSS25)
+## Project Information
 
-## Current Progress (FYP-I)
+- **Project Name:** CropCare AI
+- **Project Type:** Final Year Project (FYP-I)
+- **Department:** Computer Science & Information Technology
+- **University:** Thal University Bhakkar
+- **Supervisor:** Mr. Tariq Mahmood Danish
+- **Project Duration:** 2023–2027
 
-| Module | Status | Owner |
-|---|---|---|
-| Web UI (crop selection, image upload, result page) | Working | Manahil |
-| FastAPI backend (/predict endpoint) | Working | Manahil |
-| Urdu voice advisory (gTTS) | Working | Manahil |
-| Severity estimation (OpenCV HSV segmentation) | Working, needs tuning | Manahil |
-| Knowledge base (wheat rust, sugarcane red rot) from Punjab Agriculture Dept documents | Started | Manahil |
-| Advisory from knowledge base | Working (basic lookup) | Manahil |
-| Sugarcane disease classifier (CNN, 5 classes: Healthy, Mosaic, RedRot, Rust, YellowLeaf) | Integrated, low-confidence results are flagged | jiyaDevhub123 |
-| Wheat disease classifier | In progress | Group member |
-| Full RAG pipeline (embeddings, vector search, LLM) | In progress | Group member |
-| Brand-name lookup table | Draft, pending expert verification | Manahil |
-| Login, history, admin panel | Planned | - |
+## Team Members
 
-Note: for wheat, the disease name shown in the demo is a placeholder until the wheat classifier is integrated.
+- Aleena Aslam(ITECF23BSS14)
+- Manahil Shakeel(ITECF23BSS26)
+- Jawaria(ITECF23BSS25)
 
-## How It Works
-1. The user selects the crop and uploads a leaf image.
-2. The classifier predicts the disease. If confidence is below 70%, the app says it is unsure and refers the user to an agriculture expert.
-3. OpenCV colour segmentation estimates the percentage of affected leaf area and a severity level (Mild, Moderate, Severe).
-4. Advice is taken from the knowledge base, written in Urdu, and converted to speech.
+## Problem Statement
 
-## How to Run
-```
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn backend.main:app --reload
-```
-Open http://127.0.0.1:8000/app. Internet is needed for Urdu voice, and TensorFlow is a large install.
+Farmers may face difficulty identifying crop diseases at an early stage. Delayed or incorrect identification can affect crop health and productivity.
+
+CropCare AI aims to provide an image-based disease detection system with Urdu guidance to support farmers in understanding possible crop diseases.
+
+## Main Objectives
+
+- Detect diseases from wheat and sugarcane leaf images.
+- Estimate the affected area of a leaf.
+- Provide understandable agricultural guidance in Urdu.
+- Convert Urdu guidance into voice output.
+- Make crop health information easier to access.
+  ## 👥 Team Responsibilities
+
+The project is divided among three team members. Each member is responsible for specific modules and tasks.
+
+### 1. Aleena Aslam — Backend, Frontend & Integration
+**Assigned Responsibilities:**
+- Develop and manage the FastAPI backend.
+- Build the frontend interface.
+- Implement image upload functionality.
+- Integrate disease prediction with the backend.
+- Implement Urdu voice output.
+- Connect different modules into one working system.
+
+**Remaining Work:**
+- Improve backend and frontend integration.
+- Test the complete system.
+- Fix errors and improve the user experience.
+
+### 2. Manahil Shakeel — Severity Estimation & Advisory System
+**Assigned Responsibilities:**
+- Develop the crop disease severity estimation module.
+- Prepare the agricultural knowledge base.
+- Work on disease-related information and advisory.
+- Develop the RAG-based advisory system.
+- Provide Urdu recommendations for farmers.
+
+**Remaining Work:**
+- Improve severity estimation accuracy.
+- Expand and verify the agricultural knowledge base.
+- Complete and test the RAG pipeline.
+- Improve the accuracy of disease recommendations.
+
+### 3. Jawaria — Dataset & Disease Classification
+**Assigned Responsibilities:**
+- Collect and organize wheat and sugarcane disease datasets.
+- Prepare and preprocess leaf images.
+- Train and develop disease classification models.
+- Work on disease class identification.
+- Evaluate model performance.
+
+**Remaining Work:**
+- Improve model accuracy.
+- Test predictions with different leaf images.
+- Evaluate the model on unseen images.
+- Improve disease classification performance.
+
+### Team Collaboration
+
+All three team members work together on system integration, testing, debugging, documentation, and improving the overall CropCare AI system.
+
+## Current Project Progress
+
+The following status is based on the current repository documentation. Features still require testing and validation.
+
+| Module | Current Status |
+|---|---|
+| Web User Interface | Developed |
+| Image Upload | Included in the interface |
+| FastAPI Backend | Implemented |
+| Sugarcane Disease Classifier | Integrated in the documented workflow |
+| Wheat Disease Classifier | Integration/testing needs confirmation |
+| Disease Severity Estimation | Basic OpenCV implementation |
+| Urdu Voice Output | gTTS implementation |
+| Agricultural Knowledge Base | Initial content available |
+| Advisory System | Basic implementation |
+| Full RAG Pipeline | In Progress |
+| Login and User History | Planned |
+| Admin Panel | Planned |
+
+## Supported Crop Categories
+
+The repository includes the following disease class labels:
+
+### Wheat
+- Healthy
+- Brown Rust
+- Yellow Rust
+- Powdery Mildew
+
+### Sugarcane
+- Healthy
+- Mosaic
+- Red Rot
+- Rust
+- Yellow Leaf
+
+**Note:** The presence of class labels or model files does not by itself confirm prediction accuracy. Both crop classifiers need proper testing with sample images.
+
+## How CropCare AI Works
+
+1. The user selects a crop.
+2. The user uploads a leaf image.
+3. The system processes the image for disease prediction.
+4. The system estimates the affected leaf area.
+5. Agricultural guidance is provided where available.
+6. Urdu text can be converted into voice output.
+
+## Technologies Used
+
+### Frontend
+- HTML
+- CSS
+- JavaScript
+
+### Backend
+- Python
+- FastAPI
+- Uvicorn
+
+### Machine Learning and Image Processing
+- TensorFlow
+- OpenCV
+- NumPy
+- CNN-based image classification
+
+### Urdu Voice
+- Google Text-to-Speech (gTTS)
 
 ## Project Structure
-- `backend/`: FastAPI app, severity estimation, classifier loader, advisory, Urdu voice
-- `frontend/`: web page
-- `kb/`: knowledge base documents
-- `ml/classifier/`: sugarcane classifier model and class list
 
-## Known Limitations
-- The wheat classifier is not yet integrated; wheat results show a placeholder disease name.
-- Severity estimation is affected by field backgrounds such as soil and dry grass; close-up leaf images work best.
-- Advice is available only for wheat rust and sugarcane red rot so far; other classes show "information not available".
-- Brand names for pesticides are not shown yet. Only generic names from official documents are used, and brand names need verification with the Agriculture Extension Department.
-- This is a prototype. Prediction accuracy depends on image quality, lighting and disease stage.
+```text
+CropCare-AI/
+│
+├── backend/
+│   ├── main.py
+│   ├── classifier.py
+│   ├── severity.py
+│   ├── advice.py
+│   ├── voice.py
+│   └── services/
+│
+├── frontend/
+│
+├── ml/
+│   └── classifier/
+│
+├── kb/
+│
+├── requirements.txt
+└── README.md
+```
 
-## Sources
-- Punjab Agriculture Department, Wheat Production Plan 2025-26
-- Punjab Agriculture Department, Sugarcane Production Plan 2025
-- DG Pest Warning and QCP Punjab, Pest Alert for Wheat Rust (11-02-2026)
-- Long et al. (2023), Classification of wheat diseases using deep learning networks with field and glasshouse images, Plant Pathology 72:536-547
+## How to Run the Project
 
-## Disclaimer
-Academic decision-support prototype. It does not replace professional agricultural advice. Always follow pesticide label instructions.
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/manahiljeon/cropcare-ai.git
+cd cropcare-ai
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+### 3. Activate the Environment
+
+For Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+### 4. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 5. Run the Backend
+
+```bash
+uvicorn backend.main:app --reload
+```
+
+### 6. Open the Application
+
+```text
+http://127.0.0.1:8000/app
+```
+
+**Note:** TensorFlow installation may require additional setup depending on the Python version and operating system. Urdu voice generation requires an internet connection.
+
+## Current Limitations
+
+- The wheat disease prediction workflow needs integration and validation.
+- Severity estimation may be affected by lighting, background and image quality.
+- Agricultural advice is currently available for limited disease categories.
+- The complete Retrieval-Augmented Generation (RAG) pipeline is still under development.
+- Login, user history and admin features are planned.
+- Model performance needs evaluation using proper testing data.
+
+## Future Improvements
+
+- Complete and validate wheat disease classification.
+- Improve disease severity estimation.
+- Expand the agricultural knowledge base.
+- Develop a complete RAG-based advisory system.
+- Verify agricultural recommendations with experts.
+- Improve the user interface and user experience.
+- Conduct testing with farmers and agriculture experts.
+- Add user login and diagnosis history.
+
+## Project Disclaimer
+
+CropCare AI is an academic decision-support prototype. Its predictions and guidance should not replace professional agricultural advice. Agricultural treatment recommendations must be verified with qualified experts and official instructions.
+
+## Acknowledgment
+
+We are thankful to our project supervisor and the Department of Computer Science & Information Technology, Thal University Bhakkar, for their guidance and support.
+
+We also acknowledge the collaboration and support of the Agriculture Department (Extension), District Bhakkar.
