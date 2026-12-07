@@ -247,22 +247,24 @@ We are thankful to our project supervisor and the Department of Computer Science
 
 We also acknowledge the collaboration and support of the Agriculture Department (Extension), District Bhakkar.
 
+
+
 ## Known Limitations
 
-- **Wheat classifier:** model kuch diseases ko galat pehchanta hai. Test mein Powdery Mildew ko "Healthy" batana (confidence 80.5%) iska example hai.
-- **Sugarcane classifier:** Mosaic ko kabhi Yellow Leaf Disease batata hai. Ye bhi test se nazar aaya.
-- **Sample tests:** `docs/test-results.md` ki photos dataset se li gayi hain, jo model ko training mein bhi dikhai gayi thi. Is liye results mein accuracy thodi zyada lag sakti hai.
-- **Accuracy:** classifier notebooks ke test split par wheat lagbhag 80%, sugarcane lagbhag 79% hai. Real farm photos par ye kam ho sakti hai.
-- **Severity (OpenCV):** affected area rang ke hisaab se naapta hai. Mitti ya sookhe patte bhi zyada dikha sakte hain.
-- **Knowledge base:** abhi sirf wheat rust ka text hai. Advice sirf kuch diseases ke liye verified hai.
-- **Database:** user accounts aur report history abhi MySQL mein save nahi hote, is liye history demo hai.
-- **Login:** demo account hai (test@cropcare.com), real registration abhi nahi hai.
+- **Wheat classifier:** the model sometimes misclassifies some diseases. In testing, Powdery Mildew was predicted as "Healthy" (confidence 80.5%).
+- **Sugarcane classifier:** Mosaic is sometimes predicted as Yellow Leaf Disease. This was also seen in testing.
+- **Sample tests:** the photos in `docs/test-results.md` come from the dataset, which the model saw during training. So the results may look more accurate than they would on new photos.
+- **Accuracy:** on the notebook test split, the wheat model is about 80% and the sugarcane model about 79%. On real farm photos, accuracy may be lower.
+- **Severity (OpenCV):** the affected area is estimated from leaf color. Soil or dry leaves can also be counted as affected.
+- **Knowledge base:** currently only the wheat rust text is included. Advice is verified only for some diseases.
+- **Database:** user accounts and report history are not yet saved in MySQL, so the history page shows demo data.
+- **Login:** demo account only (test@cropcare.com). Real registration is not yet available.
 
 ## Future Work
 
-- Powdery Mildew aur Mosaic ke liye zyada photos se model dobara train karna.
-- Bhakkar ki field ki nayi photos par test karna.
-- MySQL database se users, reports aur history ko save karna.
-- Register API aur password hashing ko real banana.
-- Knowledge base mein sugarcane aur baaqi diseases ke verified documents add karna.
-- RAG (FAISS) advisory ko shamil karna.
+- Retrain the model with more photos of Powdery Mildew and Mosaic.
+- Test with new photos from farms in Bhakkar.
+- Save users, reports and history in a MySQL database.
+- Build a real register API with password hashing.
+- Add verified documents for sugarcane and other diseases to the knowledge base.
+- Add RAG (FAISS) based advisory.
