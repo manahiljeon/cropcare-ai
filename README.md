@@ -246,3 +246,23 @@ CropCare AI is an academic decision-support prototype. Its predictions and guida
 We are thankful to our project supervisor and the Department of Computer Science & Information Technology, Thal University Bhakkar, for their guidance and support.
 
 We also acknowledge the collaboration and support of the Agriculture Department (Extension), District Bhakkar.
+
+## Known Limitations
+
+- **Wheat classifier:** model kuch diseases ko galat pehchanta hai. Test mein Powdery Mildew ko "Healthy" batana (confidence 80.5%) iska example hai.
+- **Sugarcane classifier:** Mosaic ko kabhi Yellow Leaf Disease batata hai. Ye bhi test se nazar aaya.
+- **Sample tests:** `docs/test-results.md` ki photos dataset se li gayi hain, jo model ko training mein bhi dikhai gayi thi. Is liye results mein accuracy thodi zyada lag sakti hai.
+- **Accuracy:** classifier notebooks ke test split par wheat lagbhag 80%, sugarcane lagbhag 79% hai. Real farm photos par ye kam ho sakti hai.
+- **Severity (OpenCV):** affected area rang ke hisaab se naapta hai. Mitti ya sookhe patte bhi zyada dikha sakte hain.
+- **Knowledge base:** abhi sirf wheat rust ka text hai. Advice sirf kuch diseases ke liye verified hai.
+- **Database:** user accounts aur report history abhi MySQL mein save nahi hote, is liye history demo hai.
+- **Login:** demo account hai (test@cropcare.com), real registration abhi nahi hai.
+
+## Future Work
+
+- Powdery Mildew aur Mosaic ke liye zyada photos se model dobara train karna.
+- Bhakkar ki field ki nayi photos par test karna.
+- MySQL database se users, reports aur history ko save karna.
+- Register API aur password hashing ko real banana.
+- Knowledge base mein sugarcane aur baaqi diseases ke verified documents add karna.
+- RAG (FAISS) advisory ko shamil karna.
