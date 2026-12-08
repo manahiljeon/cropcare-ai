@@ -170,9 +170,9 @@
                 Get AI Advisory
               </a>
 
-              <button type="button" class="btn btn-outline btn-block audio-btn-disabled" id="listenBtn" disabled>
+              <button type="button" class="btn btn-outline btn-block" id="listenBtn" disabled>
                 <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
-                Listen in Urdu (coming soon)
+                <span id="listenLabel">Listen in Urdu (not available)</span>
               </button>
 
               <a href="diagnosis.html" class="btn btn-outline btn-block">
@@ -189,5 +189,47 @@
 
   <script src="js/dashboard.js" defer></script>
   <script src="js/result.js" defer></script>
+
+  <!-- Urdu audio: enables the "Listen in Urdu" button when the backend gave an audio file -->
+  <script>
+    (function () {
+      var API_BASE_URL = 'http://127.0.0.1:8000';
+      var btn = document.getElementById('listenBtn');
+      var label = document.getElementById('listenLabel');
+
+      var result = null;
+      try {
+        result = JSON.parse(sessionStorage.getItem('cropcareResult'));
+      } catch (error) {
+        result = null;
+      }
+
+      // No audio from the backend: keep the button disabled
+      if (!btn || !result || !result.audio_file) return;
+
+      var audio = new Audio(API_BASE_URL + result.audio_file);
+
+      btn.disabled = false;
+      label.textContent = 'Listen in Urdu';
+
+      btn.addEventListener('click', function () {
+        if (audio.paused) {
+          audio.play();
+        } else {
+          audio.pause();
+        }
+      });
+
+      audio.addEventListener('play', function () {
+        label.textContent = 'Pause Urdu audio';
+      });
+      audio.addEventListener('pause', function () {
+        label.textContent = 'Listen in Urdu';
+      });
+      audio.addEventListener('ended', function () {
+        label.textContent = 'Listen in Urdu';
+      });
+    })();
+  </script>
 </body>
 </html>
