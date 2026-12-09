@@ -14,10 +14,9 @@ The initial project focuses on **Wheat and Sugarcane** and aims to make crop dis
 - **Project Duration:** 2023–2027
 
 ## Team Members
-
-- Aleena Aslam(ITECF23BSS14)
-- Manahil Shakeel(ITECF23BSS26)
-- Jawaria(ITECF23BSS25)
+- Aleena Aslam (ITECF23BSS14)
+- Manahil Shakeel (ITECF23BSS25)
+- Jawaria (ITECF23BSS26)
 
 ## Problem Statement
 
