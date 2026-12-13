@@ -19,27 +19,23 @@ def _load():
     _state["model"] = TextEmbedding(model_name=EMB_MODEL)
 
 
-def _key(s):
-    return re.sub("[^a-z]", "", s.lower())
-
-
-def retrieve(disease, crop="", level="", k=3):
+def retrieve(disease, crop="", level="", k=3, file=None):
     _load()
     query = f"{crop} {disease} symptoms treatment management prevention {level}"
     q = np.array(list(_state["model"].embed([query])), dtype="float32")
     faiss.normalize_L2(q)
-    scores, ids = _state["index"].search(q, min(10, len(_state["records"])))
+    n = len(_state["records"])
+    scores, ids = _state["index"].search(q, n)
 
     hits = []
     for s, i in zip(scores[0], ids[0]):
         if i < 0:
             continue
         r = _state["records"][i]
+        if file and r["file"] != file:
+            continue
         hits.append({"score": float(s), "file": r["file"], "title": r["title"], "text": r["text"]})
-
-    # pehle wahi tukre jin ka naam bimari se milta ho, warna sab
-    same = [h for h in hits if _key(disease) and _key(disease) in _key(h["title"])]
-    return (same or hits)[:k]
+    return hits[:k]
 
 
 if __name__ == "__main__":

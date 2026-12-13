@@ -16,6 +16,10 @@ try:
     from backend.classifier import predict_crop
 except Exception:
     predict_crop = None
+try:
+    from rag.advisor import generate_advice_urdu
+except Exception:
+    generate_advice_urdu = None
 
 CONF_MIN = 0.70
 AUDIO_DIR = "audio"
@@ -56,7 +60,11 @@ def run_pipeline(crop, image_bytes):
     elif disease.lower() == "healthy":
         advice = "تصویر میں پودا صحت مند نظر آتا ہے۔ فصل کی باقاعدہ نگرانی جاری رکھیں۔"
     else:
-        advice = severity_line + get_advice_urdu(disease, level)
+        # pehle RAG (knowledge base + LLM), na chale to purani hard-coded salah
+        rag_text = None
+        if generate_advice_urdu:
+            rag_text, _sources = generate_advice_urdu(crop, disease, level, pct)
+        advice = severity_line + (rag_text or get_advice_urdu(disease, level))
 
     filename = f"advice_{uuid.uuid4().hex[:8]}.mp3"
     text_to_urdu_audio(advice, filename)
