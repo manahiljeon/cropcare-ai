@@ -1,76 +1,143 @@
 import os
-import re
-from dotenv import load_dotenv
+import uuid
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+from backend.voice import text_to_urdu_audio
+from backend.advice import get_advice_urdu
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-load_dotenv(os.path.join(HERE, "..", ".env"))
+try:
+    from backend.severity import estimate_severity
+except Exception:
+    estimate_severity = None
+try:
+    from backend.classifier import predict_crop
+except Exception:
+    predict_crop = None
+try:
+    from rag.advisor import generate_advice_urdu, sources_for
+except Exception:
+    generate_advice_urdu = None
+    sources_for = None
 
-from rag.retriever import retrieve
+CONF_MIN = 0.70
+AUDIO_DIR = "audio"
+os.makedirs(AUDIO_DIR, exist_ok=True)
 
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+app = FastAPI(title="CropCare AI")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-# (fasal, bimari) -> knowledge base ki file
-KB_MAP = {
-    ("wheat", "Yellow Rust"): "wheat_rust.txt",
-    ("wheat", "Brown Rust"): "wheat_rust.txt",
-    ("wheat", "Powdery Mildew"): "wheat_powdery_mildew.txt",
-    ("sugarcane", "RedRot"): "sugarcane_red_rot.txt",
-    ("sugarcane", "Rust"): "sugarcane_rust.txt",
-}
-
-PROMPT = """You are an agricultural advisory assistant for farmers in Punjab, Pakistan.
-Write the advice in simple Urdu (Urdu script), in 4 to 6 short sentences.
-Use ONLY the information in CONTEXT. Copy every number, dose and unit exactly as written in the context.
-Do not invent products, doses, brand names or facts. Do not use markdown, bullets or symbols.
-If the context has no treatment information, say so and advise the farmer to consult the local agriculture department.
-End by telling the farmer to follow the label instructions and consult an agriculture expert.
-
-Crop: {crop}
-Disease: {disease}
-Severity: {level} ({pct}% of the leaf area is affected)
-
-CONTEXT:
-{context}
-"""
+LEVEL_UR = {"Mild": "ہلکی", "Moderate": "درمیانی", "Severe": "شدید", "Unknown": "نامعلوم"}
+ALLOWED_CROPS = {"wheat", "sugarcane"}
+DEMO_USER = {"email": "test@cropcare.com", "password": "Test1234", "name": "Demo Farmer"}
 
 
-def generate_advice_urdu(crop, disease, level, pct=0):
-    """Returns (urdu_text, sources) or (None, []) if RAG cannot answer."""
-    api_key = os.getenv("GEMINI_API_KEY")
-    kb_file = KB_MAP.get((crop, disease))
-    if not api_key or not kb_file:
-        return None, []
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+def run_pipeline(crop, image_bytes):
+    pct, level = 0.0, "Unknown"
+    if estimate_severity:
+        pct, level = estimate_severity(image_bytes)
+    severity_line = f"متاثرہ حصہ تقریباً {int(pct)} فیصد ہے اور شدت {LEVEL_UR[level]} ہے۔ "
+
+    low, demo = False, False
+    sources, ai = [], False
     try:
-        hits = retrieve(disease, crop, level, k=3, file=kb_file)
-        if not hits:
-            return None, []
-        context = "\n\n".join(h["text"] for h in hits)
+        disease, conf = predict_crop(crop, image_bytes)
+    except Exception:
+        disease, conf, demo = "Unknown", 0.0, True
 
-        from google import genai
-        from google.genai import types
-        client = genai.Client(api_key=api_key)
-        resp = client.models.generate_content(
-            model=MODEL,
-            contents=PROMPT.format(crop=crop, disease=disease, level=level,
-                                   pct=int(pct), context=context),
-            config=types.GenerateContentConfig(temperature=0.2, max_output_tokens=700),
-        )
-        text = (resp.text or "").strip()
-        text = re.sub(r"[*#`_>\-]+", " ", text)
-        text = re.sub(r"\s+", " ", text).strip()
-        if len(text) < 20:
-            return None, []
-        return text, sorted({h["file"] for h in hits})
-    except Exception as e:
-        print("RAG error:", e)
-        return None, []
+    if demo:
+        advice = "اس فصل کا ماڈل ابھی دستیاب نہیں۔ براہ کرم زرعی ماہر سے رجوع کریں۔"
+    elif disease is None or conf < CONF_MIN:
+        low = True
+        disease = disease or "Unknown"
+        advice = ("ماڈل کو بیماری کے بارے میں یقین نہیں ہے۔ "
+                  "براہ کرم زرعی ماہر یا محکمہ زراعت سے رجوع کریں۔")
+    elif disease.lower() == "healthy":
+        advice = "تصویر میں پودا صحت مند نظر آتا ہے۔ فصل کی باقاعدہ نگرانی جاری رکھیں۔"
+    else:
+        # pehle RAG (knowledge base + LLM), na chale to purani hard-coded salah
+        rag_text = None
+        if generate_advice_urdu:
+            rag_text, sources = generate_advice_urdu(crop, disease, level, pct)
+        ai = bool(rag_text)
+        if not rag_text and sources_for:
+            sources = sources_for(crop, disease)
+        advice = severity_line + (rag_text or get_advice_urdu(disease, level))
+
+    filename = f"advice_{uuid.uuid4().hex[:8]}.mp3"
+    text_to_urdu_audio(advice, filename)
+    return {"disease": disease, "conf": conf, "pct": pct, "level": level,
+            "advice": advice, "audio": filename, "low": low, "demo": demo,
+            "sources": sources, "ai": ai}
 
 
-if __name__ == "__main__":
-    import sys
-    crop = sys.argv[1] if len(sys.argv) > 1 else "wheat"
-    disease = sys.argv[2] if len(sys.argv) > 2 else "Yellow Rust"
-    level = sys.argv[3] if len(sys.argv) > 3 else "Moderate"
-    text, sources = generate_advice_urdu(crop, disease, level, 18)
-    print(text)
-    print("Sources:", sources)
+@app.get("/")
+def home():
+    return {"message": "CropCare AI backend chal raha hai"}
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/api/auth/login")
+def login(data: LoginRequest):
+    if data.email != DEMO_USER["email"] or data.password != DEMO_USER["password"]:
+        raise HTTPException(status_code=401, detail="Email ya password galat hai.")
+    return {"success": True, "message": "Login successful (demo account).",
+            "user_name": DEMO_USER["name"]}
+
+
+@app.post("/api/diagnose")
+async def diagnose(crop: str = Form(...), image: UploadFile = File(...)):
+    crop = crop.lower()
+    if crop not in ALLOWED_CROPS:
+        raise HTTPException(status_code=400, detail="Crop sirf wheat ya sugarcane ho sakti hai.")
+    r = run_pipeline(crop, await image.read())
+    return {
+        "is_demo": r["demo"],
+        "crop": crop,
+        "disease": r["disease"],
+        "confidence": round(r["conf"] * 100, 1),
+        "affected_area": r["pct"],
+        "severity": r["level"],
+        "low_confidence": r["low"],
+        "advice": r["advice"],
+        "sources": r["sources"],
+        "ai_generated": r["ai"],
+        "audio_file": f"/api/audio/{r['audio']}",
+    }
+
+
+@app.get("/api/audio/{filename}")
+def get_audio(filename: str):
+    path = os.path.join(AUDIO_DIR, os.path.basename(filename))
+    if not os.path.isfile(path):
+        raise HTTPException(status_code=404, detail="Audio file nahi mili.")
+    return FileResponse(path, media_type="audio/mpeg")
+
+
+# purana simple demo page (demo.html) isi pipeline se chalta hai
+@app.post("/predict")
+async def predict(crop: str, file: UploadFile = File(...)):
+    r = run_pipeline(crop.lower(), await file.read())
+    return {
+        "crop": crop,
+        "disease": r["disease"] + (" (low confidence)" if r["low"] else ""),
+        "confidence": r["conf"],
+        "severity_percent": r["pct"],
+        "severity_level": r["level"],
+        "advice": r["advice"],
+        "audio_url": f"/api/audio/{r['audio']}",
+    }
+
+
+app.mount("/app", StaticFiles(directory="frontend", html=True), name="frontend")
