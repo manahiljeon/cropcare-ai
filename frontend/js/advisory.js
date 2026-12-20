@@ -48,9 +48,27 @@
       list.innerHTML = '';
       const item = document.createElement('li');
       item.className = 'advice-item';
-      item.setAttribute('dir', 'auto');       // Urdu advice reads right to left
-      item.textContent = result.advice || 'No advice available for this result yet.';
+      const adviceText = result.advice || '';
+      // Urdu advice reads right to left; English advice left to right
+      const urduAdvice = /[\u0600-\u06FF]/.test(adviceText);
+      item.setAttribute('dir', adviceText ? (urduAdvice ? 'rtl' : 'ltr') : document.documentElement.dir);
+      item.textContent = adviceText || 'No advice available for this result yet.';
       list.appendChild(item);
+    }
+
+    // Sources (shown only when the backend sends them)
+    const sourcesList = document.getElementById('sourcesList');
+    if (sourcesList && Array.isArray(result.sources) && result.sources.length > 0) {
+      sourcesList.innerHTML = '';
+      result.sources.forEach(function (source) {
+        const li = document.createElement('li');
+        li.className = 'advice-item';
+        li.setAttribute('dir', 'ltr');
+        li.textContent = typeof source === 'string'
+          ? source
+          : (source.title || source.name || source.source || '');
+        if (li.textContent) sourcesList.appendChild(li);
+      });
     }
   }
 
