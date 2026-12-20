@@ -1,248 +1,95 @@
 /* =========================================================
-   CropCare AI – Admin dashboard styles
-   Uses variables from style.css and layout from dashboard.css.
-   Sections:
-   1. Sidebar and topbar extras
-   2. Sections and headings
-   3. Stat cards
-   4. Tables
-   5. Feedback list
-   6. Buttons and tags
-   7. Responsive
+   CropCare AI – Admin panel
+   Builds on dashboard.css (layout) and result.css.
    ========================================================= */
-
-
-/* ---------- 1. Sidebar and topbar extras ---------- */
-.sidebar-role {
-  margin-bottom: var(--space-2);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.6);
-}
 
 .admin-tag {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 8px;
+  padding: 6px 14px;
   border-radius: var(--radius-pill);
   background: var(--green-900);
-  color: var(--white);
-  font-size: 0.85rem;
-  font-weight: 600;
-  white-space: nowrap;
+  color: var(--lime-300);
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
+.admin-section { margin-bottom: var(--space-5); scroll-margin-top: 90px; }
+.admin-note { margin: -4px 0 var(--space-2); font-size: 0.9rem; color: var(--text-muted); }
 
-/* ---------- 2. Sections and headings ---------- */
-.admin-section {
-  margin-bottom: var(--space-4);
-  scroll-margin-top: calc(var(--navbar-height) + 12px);
-}
+/* Admin stat cards: icon on top, number, label */
+.admin-section .stat-grid { grid-template-columns: repeat(2, 1fr); }
+.admin-section .stat-card { flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px; }
+.admin-section .stat-card .stat-value { font-size: 1.8rem; }
 
-.admin-note {
-  margin-bottom: var(--space-2);
-  color: var(--text-muted);
-  font-size: 0.925rem;
-}
-
-.btn-small {
-  min-height: 40px;
-  padding: 8px 16px;
-  font-size: 0.925rem;
-}
-
-.btn-small:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-
-/* ---------- 3. Stat cards ---------- */
-.stat-grid {
-  display: grid;
-  gap: var(--space-2);
-  grid-template-columns: 1fr 1fr;
-}
-
-.stat-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: var(--space-2);
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-}
-
-.stat-card i {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  background: var(--green-100);
-  color: var(--green-900);
-  font-size: 1.1rem;
-  margin-bottom: 6px;
-}
-
-.stat-value {
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: var(--green-900);
-  line-height: 1.1;
-}
-
-.stat-label {
-  font-size: 0.875rem;
-  color: var(--text-muted);
-}
-
-
-/* ---------- 4. Tables ---------- */
-/* The wrapper scrolls sideways on phones, so the page itself never does */
+/* ---------- Tables ---------- */
 .table-wrap {
-  width: 100%;
   overflow-x: auto;
   background: var(--white);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  -webkit-overflow-scrolling: touch;
+  box-shadow: var(--shadow-xs);
 }
-
-.admin-table {
-  width: 100%;
-  min-width: 560px;              /* keeps columns readable on phones */
-  border-collapse: collapse;
-  font-size: 0.95rem;
-}
-
-.admin-table th,
-.admin-table td {
-  padding: 12px 14px;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-  vertical-align: middle;
-}
-
+.admin-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.93rem; }
 .admin-table th {
-  background: var(--cream-50);
-  color: var(--green-900);
+  padding: 13px 16px;
+  text-align: left;
+  font-size: 0.75rem;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--cream-50);
+  border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
-
-.admin-table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.admin-table tbody tr:hover {
-  background: #F9FAFB;
-}
+.admin-table td { padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.admin-table tbody tr:last-child td { border-bottom: none; }
+.admin-table tbody tr:hover { background: var(--green-50); }
+.admin-table .empty-row { padding: 28px 16px; text-align: center; color: var(--text-muted); }
 
 .table-status {
-  display: inline-block;
-  padding: 4px 10px;
+  display: inline-flex;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.status-draft    { background: #E8F0FE; color: #2F5BC4; }
+.status-pending  { background: #FEF3D7; color: #8A5A00; }
+.status-verified { background: var(--green-100); color: #14633A; }
+
+.table-action {
+  margin-right: 6px;
+  padding: 5px 12px;
+  background: var(--white);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
   font-size: 0.8rem;
   font-weight: 600;
-  white-space: nowrap;
-}
-
-.status-pending  { background: #FEF3C7; color: #92400E; }
-.status-verified { background: #DCFCE7; color: #166534; }
-.status-draft    { background: #E5E7EB; color: #374151; }
-
-.table-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--green-900);
-  font-size: 0.85rem;
+  color: var(--green-800);
   cursor: pointer;
 }
+.table-action:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.table-action:hover {
-  border-color: var(--green-500);
-  color: var(--green-500);
-}
-
-.table-action:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-
-/* ---------- 5. Feedback list ---------- */
-.feedback-list {
-  display: grid;
-  gap: var(--space-2);
-}
-
+/* ---------- Feedback ---------- */
+.feedback-list { display: grid; gap: 12px; }
 .feedback-item {
-  padding: var(--space-2);
+  padding: 16px 18px;
   background: var(--white);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--green-500);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-}
-
-.feedback-meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-  font-size: 0.875rem;
+  box-shadow: var(--shadow-xs);
   color: var(--text-muted);
 }
+.feedback-meta { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-muted); }
+.feedback-meta strong { color: var(--green-900); }
+.feedback-text { color: var(--text); }
 
-.feedback-meta strong {
-  color: var(--green-900);
+@media (min-width: 700px) {
+  .admin-section .stat-grid { grid-template-columns: repeat(3, 1fr); }
 }
-
-.feedback-text {
-  color: var(--text);
-}
-
-
-/* ---------- 6. Responsive ---------- */
-
-/* Tablets: 4 stat cards in one row */
-@media (min-width: 600px) {
-  .stat-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .admin-section {
-    padding: 0;
-  }
-}
-
-/* Laptops: 5 stat cards in one row */
-@media (min-width: 900px) {
-  .stat-grid {
-    grid-template-columns: repeat(5, 1fr);
-  }
-
-  .admin-table {
-    min-width: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .table-action,
-  .stat-card {
-    transition: none;
-  }
+@media (min-width: 1100px) {
+  .admin-section .stat-grid { grid-template-columns: repeat(5, 1fr); }
 }
