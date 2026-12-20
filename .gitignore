@@ -1,8 +1,22 @@
+# Python
 venv/
 .venv/
 __pycache__/
 *.pyc
 .env
-uploads/
+
+# Generated files (not for GitHub)
 audio/
+backend/uploads/
 *.mp3
+
+# Large data and model files (not for GitHub)
+dataset/
+*.keras
+*.h5
+
+# Editor and system
+.vscode/
+.DS_Store
+Thumbs.db
+node_modules/
