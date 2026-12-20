@@ -26,6 +26,9 @@
 
   // ---------- Header and advice ----------
   if (result) {
+    const demoNote = document.getElementById('advisoryDemoNote');
+    if (demoNote) demoNote.hidden = result.is_demo !== true;
+
     const cropText = result.crop ? result.crop.charAt(0).toUpperCase() + result.crop.slice(1) : '--';
 
     // Disease name: be honest about demo placeholders and low confidence
@@ -45,7 +48,8 @@
       list.innerHTML = '';
       const item = document.createElement('li');
       item.className = 'advice-item';
-      item.textContent = result.advice || 'No advice yet.';
+      item.setAttribute('dir', 'auto');       // Urdu advice reads right to left
+      item.textContent = result.advice || 'No advice available for this result yet.';
       list.appendChild(item);
     }
   }
@@ -55,18 +59,18 @@
 
   if (audioUrl) {
     audio.src = audioUrl;
-    audioStatus.textContent = 'Urdu audio ready. Play dabayein.';
+    audioStatus.textContent = 'Urdu audio is ready. Press play to listen.';
   } else {
     [playBtn, pauseBtn, replayBtn].forEach(function (btn) {
       btn.disabled = true;
     });
-    audioStatus.textContent = 'Urdu audio abhi available nahi. Pehle diagnosis chalayein.';
+    audioStatus.textContent = 'Urdu audio is not available yet. Run a diagnosis first.';
   }
 
   playBtn.addEventListener('click', function () {
     if (!audioUrl) return;
     audio.play().catch(function () {
-      audioStatus.textContent = 'Audio start nahi ho saka. Dobara play dabayein.';
+      audioStatus.textContent = 'Audio could not start. Please press play again.';
     });
   });
 
@@ -79,15 +83,15 @@
     if (!audioUrl) return;
     audio.currentTime = 0;
     audio.play().catch(function () {
-      audioStatus.textContent = 'Audio start nahi ho saka. Dobara play dabayein.';
+      audioStatus.textContent = 'Audio could not start. Please press play again.';
     });
   });
 
   if (audioUrl) {
     audio.addEventListener('playing', function () { audioStatus.textContent = 'Playing...'; });
     audio.addEventListener('pause', function () { audioStatus.textContent = 'Paused.'; });
-    audio.addEventListener('ended', function () { audioStatus.textContent = 'Khatam. Replay dabayein to dobara sunein.'; });
-    audio.addEventListener('error', function () { audioStatus.textContent = 'Audio file load nahi ho saki.'; });
+    audio.addEventListener('ended', function () { audioStatus.textContent = 'Finished. Press replay to listen again.'; });
+    audio.addEventListener('error', function () { audioStatus.textContent = 'The audio file could not be loaded.'; });
   }
 
   // ---------- Print / save as PDF ----------

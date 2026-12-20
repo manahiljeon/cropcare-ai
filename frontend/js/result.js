@@ -69,7 +69,7 @@
     if (data.is_demo) {
       note.className = 'confidence-note is-low';
       note.hidden = false;
-      text.textContent = 'Demo placeholder: the disease classifier for this crop is not integrated yet. Do not use this result for decisions.';
+      text.textContent = 'A real model prediction was not available for this result. Do not use it to make crop-treatment decisions.';
       return;
     }
 
@@ -118,16 +118,14 @@
     // Uploaded photo
     if (data.imageData) {
       const img = document.getElementById('leafImage');
+      img.removeAttribute('style');
       img.src = data.imageData;
       img.alt = 'Uploaded leaf photo';
     }
 
-    // Demo banner stays visible while the AI is still a stub.
-    // It is hidden only when the backend sends is_demo = false.
-    if (data.is_demo === false) {
-      const demoBanner = document.querySelector('.demo-banner');
-      if (demoBanner) demoBanner.hidden = true;
-    }
+    // The placeholder banner is shown only when the backend flags the result as a stub.
+    const demoBanner = document.getElementById('demoBanner');
+    if (demoBanner) demoBanner.hidden = data.is_demo !== true;
   }
 
   function showNoResult() {
