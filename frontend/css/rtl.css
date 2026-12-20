@@ -1,0 +1,86 @@
+/* =========================================================
+   CropCare AI – Right-to-left layout (Urdu)
+   Loaded last on every page. These rules apply only when
+   <html dir="rtl"> is set by js/i18n.js.
+   ========================================================= */
+
+/* ---------- Shared ---------- */
+html[dir="rtl"] .skip-link { left: auto; right: var(--space-2); }
+
+html[dir="rtl"] .notice { text-align: right; border-left: 1px solid var(--border); border-right: 4px solid var(--green-500); }
+
+/* Arrows and "exit" icons point the other way */
+html[dir="rtl"] .fa-arrow-left,
+html[dir="rtl"] .fa-arrow-right,
+html[dir="rtl"] .fa-chevron-right,
+html[dir="rtl"] .fa-chevron-left,
+html[dir="rtl"] .fa-angle-right,
+html[dir="rtl"] .fa-right-from-bracket,
+html[dir="rtl"] .fa-right-to-bracket { transform: scaleX(-1); }
+
+/* Audio buttons keep the usual play, pause, replay order */
+html[dir="rtl"] .audio-player { direction: ltr; justify-content: flex-end; }
+
+/* Numbers, email and file names read left to right */
+html[dir="rtl"] input[type="email"],
+html[dir="rtl"] input[type="password"] { direction: ltr; text-align: right; }
+html[dir="rtl"] input[type="email"]::placeholder,
+html[dir="rtl"] input[type="password"]::placeholder { text-align: right; direction: rtl; }
+
+/* ---------- Home page ---------- */
+html[dir="rtl"] .chip-1 { left: auto; right: -2%; }
+html[dir="rtl"] .chip-2 { right: auto; left: -2%; }
+html[dir="rtl"] .chip-3 { left: auto; right: 6%; }
+
+@media (min-width: 900px) {
+  html[dir="rtl"] .hero-text { text-align: right; }
+  html[dir="rtl"] .hero-lead { margin-left: auto; margin-right: 0; }
+}
+
+/* ---------- Login and register ---------- */
+html[dir="rtl"] .input-icon { left: auto; right: 15px; }
+html[dir="rtl"] .input-wrap .form-input { padding-left: 14px; padding-right: 42px; }
+html[dir="rtl"] .password-wrapper.input-wrap .form-input { padding-left: 48px; padding-right: 42px; }
+html[dir="rtl"] .toggle-password { right: auto; left: 6px; }
+html[dir="rtl"] .login-brand-watermark { right: auto; left: -60px; transform: rotate(12deg) scaleX(-1); }
+
+/* ---------- App shell (sidebar and top bar) ---------- */
+html[dir="rtl"] .sidebar {
+  left: auto;
+  right: 0;
+  transform: translateX(100%);
+  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.18);
+}
+html[dir="rtl"] .sidebar.open { transform: translateX(0); }
+html[dir="rtl"] .sidebar-link.is-active { box-shadow: inset -3px 0 0 var(--lime-400); }
+
+html[dir="rtl"] .welcome-card::after { right: auto; left: -10px; transform: rotate(14deg) scaleX(-1); }
+html[dir="rtl"] .crop-select-card:hover .crop-select-arrow { transform: translateX(-4px) scaleX(-1); }
+html[dir="rtl"] .crop-select-arrow { transform: scaleX(-1); }
+
+@media (min-width: 1000px) {
+  html[dir="rtl"] .sidebar { transform: none; box-shadow: none; }
+  html[dir="rtl"] .dash-main { margin-left: 0; margin-right: 270px; }
+}
+
+/* ---------- Diagnosis ---------- */
+html[dir="rtl"] .tips-box ul { padding-left: 0; padding-right: 4px; }
+html[dir="rtl"] .tips-box li { padding-left: 0; padding-right: 20px; }
+html[dir="rtl"] .tips-box li::before { left: auto; right: 0; }
+
+/* ---------- History ---------- */
+html[dir="rtl"] .search-box i { left: auto; right: 15px; }
+html[dir="rtl"] .search-input { padding-left: 14px; padding-right: 42px; }
+html[dir="rtl"] .filter-field select.form-input { padding-right: 14px; padding-left: 36px; background-position: left 14px center; }
+html[dir="rtl"] .history-table th,
+html[dir="rtl"] .admin-table th { text-align: right; }
+html[dir="rtl"] .crop-thumb { margin-right: 0; margin-left: 8px; }
+
+/* ---------- Advisory ---------- */
+html[dir="rtl"] .advice-item { padding: 14px 44px 14px 16px; text-align: right; }
+html[dir="rtl"] .advice-item::before { left: auto; right: 14px; }
+html[dir="rtl"] .advice-item[dir="ltr"] { padding: 14px 16px 14px 44px; text-align: left; }
+html[dir="rtl"] .advice-item[dir="ltr"]::before { right: auto; left: 14px; }
+
+/* ---------- Admin ---------- */
+html[dir="rtl"] .table-action { margin-right: 0; margin-left: 6px; }
