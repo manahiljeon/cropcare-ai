@@ -1,307 +1,132 @@
 /* =========================================================
-   CropCare AI – Result page styles
-   Uses variables from style.css and layout from dashboard.css.
-   Sections:
-   1. Demo banner and header
-   2. Warning box
-   3. Layout grid
-   4. Cards and image frame
-   5. Result rows, meters and severity pill
-   6. Actions
-   7. Responsive
+   CropCare AI – Result page (also provides .result-card / .card-title
+   used by the advisory and admin pages)
    ========================================================= */
 
+.result-header { margin-bottom: var(--space-3); }
+.result-header h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); }
+.result-date { color: var(--text-muted); font-size: 0.92rem; margin-top: 4px; }
 
-/* ---------- 1. Demo banner and header ---------- */
-.demo-banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 16px;
-  margin-bottom: var(--space-3);
-  background: #FEF3C7;
-  border: 1px solid #FCD34D;
-  border-radius: var(--radius-md);
-  color: #78350F;
-  font-size: 0.95rem;
-}
+.result-grid { display: grid; gap: var(--space-3); }
 
-.demo-banner i {
-  margin-top: 4px;
-}
-
-.result-header {
-  margin-bottom: var(--space-3);
-}
-
-.result-header h1 {
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  margin-bottom: 4px;
-}
-
-.result-date {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-}
-
-
-/* ---------- 2. Low-confidence warning ---------- */
-.confidence-warning {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: var(--space-2);
-  margin-bottom: var(--space-3);
-  background: #FEF2F2;
-  border: 1px solid #FECACA;
-  border-left: 5px solid #DC2626;
-  border-radius: var(--radius-md);
-  color: #7F1D1D;
-}
-
-.confidence-warning[hidden] {
-  display: none;
-}
-
-.confidence-warning i {
-  font-size: 1.3rem;
-  margin-top: 2px;
-  color: #DC2626;
-}
-
-
-/* ---------- 3. Layout grid ---------- */
-.result-grid {
-  display: grid;
-  gap: var(--space-3);
-}
-
-
-/* ---------- 4. Cards and image frame ---------- */
 .result-card {
+  padding: var(--space-3);
   background: var(--white);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  padding: var(--space-3);
 }
 
-.card-title {
-  font-size: 1.15rem;
-  margin-bottom: var(--space-2);
-}
+.card-title { font-size: 1.08rem; margin-bottom: var(--space-2); }
+.card-title-spaced { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); }
 
-.card-title-spaced {
-  margin-top: var(--space-3);
-}
-
+/* ---------- Image ---------- */
 .image-frame {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 4 / 3;
-  padding: var(--space-2);
-  background: #F3F4F6;
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.image-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.image-caption {
-  margin-top: var(--space-2);
-  color: var(--text-muted);
-  font-size: 0.95rem;
-}
-
-.image-caption strong {
-  color: var(--green-900);
-}
-
-
-/* ---------- 5. Result rows, meters and severity pill ---------- */
-.result-list {
   display: grid;
-  gap: var(--space-2);
-}
-
-.result-row {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--border);
-}
-
-.result-row:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.result-row dt {
-  font-weight: 600;
-  color: var(--text-muted);
-  font-size: 0.95rem;
-}
-
-.result-row dd {
-  margin: 0;
-  color: var(--green-900);
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-
-/* Progress bar used for confidence and area */
-.meter {
-  width: 100%;
-  height: 12px;
-  background: #E5E7EB;
-  border-radius: var(--radius-pill);
+  place-items: center;
+  min-height: 240px;
   overflow: hidden;
-  margin-bottom: 6px;
+  background: var(--cream-50);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
+.image-frame img { width: 100%; max-height: 420px; object-fit: contain; }
+.image-caption { margin-top: var(--space-2); color: var(--text-muted); font-size: 0.93rem; }
+.image-caption strong { color: var(--green-900); }
 
+/* ---------- Data rows ---------- */
+.result-list { display: grid; gap: var(--space-2); }
+.result-row { display: grid; gap: 8px; }
+.result-row dt { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-soft); }
+.result-row dd { font-weight: 600; color: var(--green-900); }
+.result-row dd#diseaseName { font-family: var(--font-head); font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+
+/* ---------- Meters ---------- */
+.meter { height: 12px; background: var(--green-100); border-radius: var(--radius-pill); overflow: hidden; }
 .meter-fill {
   display: block;
   height: 100%;
-  width: 0%;
+  width: 0;
   border-radius: var(--radius-pill);
-  transition: width 0.6s ease;
+  transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
+.meter-confidence { background: linear-gradient(90deg, var(--green-400), var(--green-600)); }
+.meter-area       { background: linear-gradient(90deg, #F2C14E, #E07A1F); }
+.meter-label { display: inline-block; margin-top: 6px; font-family: var(--font-head); font-size: 1.1rem; font-weight: 800; color: var(--green-900); }
 
-.meter-confidence { background: var(--green-500); }
-.meter-area       { background: #D97706; }
-
-.meter-label {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-/* Severity pill colours (same idea as dashboard badges) */
+/* ---------- Severity ---------- */
 .severity-pill {
-  display: inline-block;
-  align-self: flex-start;
-  padding: 6px 16px;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 18px;
   border-radius: var(--radius-pill);
   font-size: 0.95rem;
-  font-weight: 700;
-  background: #E5E7EB;
-  color: #374151;
-}
-
-.severity-pill.sev-mild     { background: #DCFCE7; color: #166534; }
-.severity-pill.sev-moderate { background: #FEF3C7; color: #92400E; }
-.severity-pill.sev-severe   { background: #FEE2E2; color: #991B1B; }
-
-.note-text {
-  display: flex;
-  gap: 8px;
-  margin-top: var(--space-3);
-  font-size: 0.9rem;
+  font-weight: 800;
+  background: var(--cream-50);
   color: var(--text-muted);
 }
+.severity-pill.sev-mild     { background: var(--green-100); color: #14633A; }
+.severity-pill.sev-moderate { background: #FEF3D7; color: #8A5A00; }
+.severity-pill.sev-severe   { background: #FDE8E8; color: #A32525; }
 
-.note-text i {
-  color: var(--green-500);
-  margin-top: 4px;
-}
-
-
-/* ---------- 6. Actions ---------- */
-.result-actions {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-
-.result-actions .btn {
-  width: 100%;
-}
-
-
-/* ---------- 7. Responsive ---------- */
-
-/* Tablets: image and results side by side not yet, keep stacked but roomier */
-@media (min-width: 600px) {
-  .result-card {
-    padding: var(--space-4);
-  }
-}
-
-/* Laptops: two columns, image on the left */
-@media (min-width: 900px) {
-  .result-grid {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-  }
-
-  .image-frame {
-    aspect-ratio: 4 / 3;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .meter-fill {
-    transition: none;
-  }
-}/* ---------- Result page v2: severity, confidence, audio ---------- */
 .severity-banner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  margin-top: var(--space-3);
-  font-weight: 600;
-}
-
-.severity-banner i {
-  font-size: 1.2rem;
-}
-
-.severity-banner.sev-mild {
-  background: #E8F4E9;
-  color: #166534;
-  border-color: #BBE5C6;
-}
-
-.severity-banner.sev-moderate {
-  background: #FEF6E0;
-  color: #92400E;
-  border-color: #F8D98A;
-}
-
-.severity-banner.sev-severe {
-  background: #FDECEC;
-  color: #991B1B;
-  border-color: #F5B5B5;
-}
-
-.confidence-note {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  margin-top: var(--space-2);
+  margin-top: 12px;
   padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: #EEF6FF;
-  color: #1E3A8A;
-  font-size: 0.95rem;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  background: var(--cream-50);
+  color: var(--text);
 }
+.severity-banner i { margin-top: 3px; }
+.severity-banner.sev-mild     { background: var(--green-50); color: #14633A; }
+.severity-banner.sev-moderate { background: #FFF8E6; color: #7A5200; }
+.severity-banner.sev-severe   { background: #FEF1F1; color: #9B1C1C; }
 
-.confidence-note.is-low {
-  background: #FDECEC;
-  color: #991B1B;
+/* ---------- Notes and warnings ---------- */
+.confidence-note,
+.confidence-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: var(--space-3);
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  background: var(--green-50);
+  border: 1px solid var(--green-200);
+  color: var(--green-800);
 }
+.confidence-note i,
+.confidence-warning i { margin-top: 3px; }
 
-.audio-btn-disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-  pointer-events: none;
+.confidence-note.is-low,
+.confidence-warning {
+  background: #FFF8E6;
+  border-color: #F3DFA5;
+  color: #7A5200;
+}
+.confidence-warning { margin: 0 0 var(--space-3); }
+
+.note-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: var(--space-2);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.note-text i { margin-top: 4px; color: var(--green-500); }
+
+.result-actions { display: grid; gap: 10px; margin-top: var(--space-3); }
+
+.audio-btn-disabled { opacity: 0.5; pointer-events: none; }
+
+@media (min-width: 900px) {
+  .result-grid { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
+  .image-card { position: sticky; top: 92px; }
+  .result-card { padding: var(--space-4); }
 }
