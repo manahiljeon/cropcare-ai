@@ -7,7 +7,7 @@
   <meta name="description" content="Disease information, treatment and prevention guidance, and Urdu audio advice from CropCare AI.">
   <meta name="theme-color" content="#123D2B">
 
-  <link rel="icon" href="assets/images/cropcare-logo.png" type="image/png">
+  <link rel="icon" href="assets/images/cropcare-mark.png" type="image/png">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/diagnosis.css">
@@ -24,9 +24,7 @@
 
     <!-- ================= SIDEBAR ================= -->
     <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
-      <a href="index.html" class="sidebar-brand" aria-label="CropCare AI home">
-        <img src="assets/images/cropcare-logo.png" alt="CropCare AI logo" class="sidebar-logo">
-      </a>
+      <a href="index.html" class="sidebar-brand" aria-label="CropCare AI home"><img src="assets/images/cropcare-mark.png" alt="" class="brand-mark" width="46" height="38"><span class="brand-name">CropCare<b>AI</b></span></a>
 
       <nav>
         <ul class="sidebar-nav">
@@ -75,7 +73,7 @@
       <main id="advisory-main" class="dash-content">
 
         <!-- Status note (shown when the advice is from the stub) -->
-        <div class="demo-banner advisory-demo-note" role="note" hidden>
+        <div class="demo-banner advisory-demo-note" id="advisoryDemoNote" role="note" hidden>
           <i class="fa-solid fa-flask" aria-hidden="true"></i>
           <span>
             <strong>Demo advice.</strong>
@@ -187,7 +185,7 @@
                   <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                 </button>
               </div>
-              <p class="audio-status" id="audioStatus" aria-live="polite">Audio not available yet.</p>
+              <p class="audio-status" id="audioStatus" aria-live="polite">Urdu audio is not available yet.</p>
 
               <!-- Audio source is empty until the backend creates the Urdu voice file -->
               <audio id="advisoryAudio" preload="none"></audio>
