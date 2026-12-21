@@ -130,16 +130,58 @@
 
 .hero-art-circle {
   position: relative;
-  width: 66%;
+  width: 70%;
   aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
-  border-radius: 34%;
-  background: linear-gradient(160deg, #FFFFFF 0%, #EAF6EE 100%);
-  box-shadow: var(--shadow-lg);
-  transform: rotate(-4deg);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(182, 227, 107, 0.28) 0%, rgba(182, 227, 107, 0.08) 55%, transparent 72%);
+  animation: glow-pulse 4.5s ease-in-out infinite;
 }
-.hero-art-circle img { width: 74%; transform: rotate(4deg); }
+.hero-art-circle img {
+  position: relative;
+  z-index: 2;
+  width: 82%;
+  height: auto;
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.35)) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.35));
+  animation: mark-float 5s ease-in-out infinite;
+}
+
+/* orbit rings around the emblem (AI feel) */
+.hero-art-circle::before,
+.hero-art-circle::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero-art-circle::before {
+  inset: -6%;
+  border: 1.5px dashed rgba(182, 227, 107, 0.55);
+  animation: orbit-spin 28s linear infinite;
+}
+.hero-art-circle::after {
+  inset: -18%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top-color: rgba(182, 227, 107, 0.9);
+  animation: orbit-spin 12s linear infinite reverse;
+}
+
+@keyframes mark-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+@keyframes glow-pulse {
+  0%, 100% { transform: scale(1);    opacity: 0.9; }
+  50%      { transform: scale(1.06); opacity: 1; }
+}
+@keyframes orbit-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes chip-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
 
 .hero-chip {
   position: absolute;
@@ -165,9 +207,15 @@
   color: var(--green-600);
   font-size: 0.7rem;
 }
+.hero-chip { animation: chip-bob 4s ease-in-out infinite; }
 .chip-1 { top: 8%;  left: -2%; }
 .chip-2 { bottom: 12%; right: -2%; }
-.chip-3 { bottom: 2%; left: 6%; }
+.chip-2 { animation-delay: -1.3s; }
+.chip-3 { bottom: 2%; left: 6%; animation-delay: -2.6s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-art-circle, .hero-art-circle img, .hero-art-circle::before, .hero-art-circle::after, .hero-chip { animation: none; }
+}
 
 
 /* ---------- 3. Facts strip ---------- */
