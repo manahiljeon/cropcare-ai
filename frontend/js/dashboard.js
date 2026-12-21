@@ -2,16 +2,12 @@
    CropCare AI – dashboard.js
    1. Open / close the sidebar on mobile
    2. Show the user's name
-   3. Show recent reports (demo data for now)
+   3. Local report store (checks saved on this device)
+   4. Show recent reports and stat cards
    ========================================================= */
 
 (function () {
   'use strict';
-
-  // ---------- Settings ----------
-  // true  = show demo reports (for testing the layout)
-  // false = show the "no reports yet" message
-  const SHOW_DEMO_DATA = true;
 
   // ---------- 1. Sidebar (mobile) ----------
   const sidebar = document.getElementById('sidebar');
@@ -65,18 +61,61 @@
     if (welcomeNameEl) welcomeNameEl.textContent = savedName;
   }
 
-  // ---------- 3. Recent reports ----------
-  const DEMO_REPORTS = [
-    { crop: 'Wheat',     disease: 'Yellow / Stripe Rust', severity: 'Moderate', date: '12 Nov 2026' },
-    { crop: 'Sugarcane', disease: 'Red Rot',              severity: 'Severe',   date: '10 Nov 2026' },
-    { crop: 'Wheat',     disease: 'Healthy',              severity: 'Mild',     date: '05 Nov 2026' }
-  ];
+  // Clear locally stored demo session data when the user logs out.
+  document.querySelectorAll('.sidebar-footer a[href="login.html"]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      localStorage.removeItem('cropcareUserName');
+      sessionStorage.removeItem('cropcareResult');
+    });
+  });
 
+  // ---------- 3. Local report store ----------
+  // Until the MySQL history is connected, each finished diagnosis is kept
+  // in this browser (localStorage). diagnosis.js adds records, history.js
+  // and the dashboard read them.
+  const STORE_KEY = 'cropcareHistory';
+  const STORE_LIMIT = 50;
+
+  function readStore() {
+    try {
+      const list = JSON.parse(localStorage.getItem(STORE_KEY));
+      return Array.isArray(list) ? list : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function writeStore(list) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, STORE_LIMIT)));
+    } catch (error) { /* storage full or blocked: ignore */ }
+  }
+
+  window.CropCareStore = {
+    all: readStore,
+    add: function (record) {
+      const list = readStore();
+      list.unshift(record);
+      writeStore(list);
+    },
+    clear: function () { localStorage.removeItem(STORE_KEY); },
+    formatDate: function (iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '--';
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    },
+    // Opens a saved record on the result page
+    open: function (record) {
+      sessionStorage.setItem('cropcareResult', JSON.stringify(record.result || {}));
+      window.location.href = 'result.html';
+    }
+  };
+
+  // ---------- 4. Recent reports and stat cards ----------
   const reportList = document.getElementById('reportList');
   const emptyState = document.getElementById('emptyState');
-  const demoTag    = document.getElementById('demoTag');
 
-  function createReportItem(report) {
+  function createReportItem(record) {
     const li = document.createElement('li');
     li.className = 'report-item';
 
@@ -84,7 +123,7 @@
     main.className = 'report-main';
 
     const title = document.createElement('strong');
-    title.textContent = report.crop + ': ' + report.disease;
+    title.textContent = record.crop + ': ' + record.disease;
 
     const detail = document.createElement('span');
     detail.textContent = 'Predicted disease (not a guaranteed diagnosis)';
@@ -96,12 +135,12 @@
     meta.className = 'report-meta';
 
     const badge = document.createElement('span');
-    badge.className = 'badge-severity sev-' + report.severity.toLowerCase();
-    badge.textContent = report.severity;
+    badge.className = 'badge-severity sev-' + String(record.severity).toLowerCase();
+    badge.textContent = record.severity;
 
     const date = document.createElement('span');
     date.className = 'report-date';
-    date.textContent = report.date;
+    date.textContent = window.CropCareStore.formatDate(record.date);
 
     meta.appendChild(badge);
     meta.appendChild(date);
@@ -111,18 +150,31 @@
     return li;
   }
 
+  function renderStats(records) {
+    const total = records.length;
+    const healthy = records.filter(function (r) { return /healthy/i.test(r.disease); }).length;
+    const values = { total: total, healthy: healthy, attention: total - healthy };
+    document.querySelectorAll('.stat-grid [data-stat]').forEach(function (el) {
+      const key = el.getAttribute('data-stat');
+      if (key in values) el.textContent = String(values[key]);
+    });
+  }
+
   function renderReports() {
     // Only run on pages that have the reports list (the dashboard)
     if (!reportList || !emptyState) return;
 
-    if (SHOW_DEMO_DATA && DEMO_REPORTS.length > 0) {
-      DEMO_REPORTS.forEach(function (report) {
-        reportList.appendChild(createReportItem(report));
-      });
-      if (demoTag) demoTag.hidden = false;
-    } else {
+    const records = readStore();
+    renderStats(records);
+
+    if (records.length === 0) {
       emptyState.hidden = false;
+      return;
     }
+
+    records.slice(0, 3).forEach(function (record) {
+      reportList.appendChild(createReportItem(record));
+    });
   }
 
   renderReports();

@@ -7,12 +7,16 @@
   <meta name="description" content="Your CropCare AI crop disease prediction, severity estimate and next steps.">
   <meta name="theme-color" content="#123D2B">
 
-  <link rel="icon" href="assets/images/cropcare-logo.png" type="image/png">
+  <link rel="icon" href="assets/images/cropcare-mark.png" type="image/png">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/diagnosis.css">
   <link rel="stylesheet" href="css/result.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/rtl.css">
+  <script>try{if(localStorage.getItem('cropcareLang')==='ur'){var d=document.documentElement;d.lang='ur';d.dir='rtl';}}catch(e){}</script>
+  <script src="js/lang-ur.js" defer></script>
+  <script src="js/i18n.js" defer></script>
 </head>
 
 <body class="dash-page">
@@ -23,9 +27,7 @@
 
     <!-- ================= SIDEBAR ================= -->
     <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
-      <a href="index.html" class="sidebar-brand" aria-label="CropCare AI home">
-        <img src="assets/images/cropcare-logo.png" alt="CropCare AI logo" class="sidebar-logo">
-      </a>
+      <a href="index.html" class="sidebar-brand" aria-label="CropCare AI home"><img src="assets/images/cropcare-mark.png" alt="" class="brand-mark" width="46" height="38"><span class="brand-name">CropCare<b>AI</b></span></a>
 
       <nav>
         <ul class="sidebar-nav">
@@ -73,10 +75,10 @@
 
       <main id="result-main" class="dash-content">
 
-        <!-- Demo label: shown only when the backend result is a demo (set in result.js) -->
-        <div class="demo-banner" role="note">
+        <!-- Shown by result.js only when the backend flags the result as a placeholder -->
+        <div class="demo-banner" id="demoBanner" role="note" hidden>
           <i class="fa-solid fa-flask" aria-hidden="true"></i>
-          <span><strong>Demo result.</strong> AI model is not connected yet. This is sample output, not a real diagnosis.</span>
+          <span><strong>Demo result.</strong> A real model prediction was not available for this result. Do not use it as a confirmed diagnosis.</span>
         </div>
 
         <header class="result-header">
@@ -99,7 +101,7 @@
           <section class="result-card image-card" aria-labelledby="imageTitle">
             <h2 id="imageTitle" class="card-title">Uploaded leaf</h2>
             <div class="image-frame">
-              <img id="leafImage" src="assets/images/cropcare-logo.png" alt="Uploaded leaf photo">
+              <img id="leafImage" src="assets/images/cropcare-mark.png" alt="Leaf photo not available" style="width:96px;opacity:.35">
             </div>
             <p class="image-caption">
               Crop: <strong id="cropName">Wheat</strong>
@@ -170,9 +172,9 @@
                 Get AI Advisory
               </a>
 
-              <button type="button" class="btn btn-outline btn-block audio-btn-disabled" id="listenBtn" disabled>
+              <button type="button" class="btn btn-outline btn-block" id="listenBtn" disabled>
                 <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
-                Listen in Urdu (coming soon)
+                <span id="listenLabel">Urdu audio not available</span>
               </button>
 
               <a href="diagnosis.html" class="btn btn-outline btn-block">
@@ -189,5 +191,47 @@
 
   <script src="js/dashboard.js" defer></script>
   <script src="js/result.js" defer></script>
+
+  <!-- Urdu audio: enables the "Listen in Urdu" button when the backend gave an audio file -->
+  <script>
+    (function () {
+      var API_BASE_URL = 'http://127.0.0.1:8000';
+      var btn = document.getElementById('listenBtn');
+      var label = document.getElementById('listenLabel');
+
+      var result = null;
+      try {
+        result = JSON.parse(sessionStorage.getItem('cropcareResult'));
+      } catch (error) {
+        result = null;
+      }
+
+      // No audio from the backend: keep the button disabled
+      if (!btn || !result || !result.audio_file) return;
+
+      var audio = new Audio(API_BASE_URL + result.audio_file);
+
+      btn.disabled = false;
+      label.textContent = 'Listen in Urdu';
+
+      btn.addEventListener('click', function () {
+        if (audio.paused) {
+          audio.play();
+        } else {
+          audio.pause();
+        }
+      });
+
+      audio.addEventListener('play', function () {
+        label.textContent = 'Pause Urdu audio';
+      });
+      audio.addEventListener('pause', function () {
+        label.textContent = 'Listen in Urdu';
+      });
+      audio.addEventListener('ended', function () {
+        label.textContent = 'Listen in Urdu';
+      });
+    })();
+  </script>
 </body>
 </html>

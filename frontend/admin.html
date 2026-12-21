@@ -4,9 +4,9 @@
   <title>Admin Dashboard | CropCare AI</title>
   <meta name="description" content="CropCare AI admin panel for knowledge documents, disease information, brand lookup and feedback.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#1B4332">
+  <meta name="theme-color" content="#0F3D2B">
 
-  <link rel="icon" href="assets/images/cropcare-logo.png" type="image/png">
+  <link rel="icon" href="assets/images/cropcare-mark.png" type="image/png">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/diagnosis.css">
@@ -14,6 +14,10 @@
   <link rel="stylesheet" href="css/history.css">
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/rtl.css">
+  <script>try{if(localStorage.getItem('cropcareLang')==='ur'){var d=document.documentElement;d.lang='ur';d.dir='rtl';}}catch(e){}</script>
+  <script src="js/lang-ur.js" defer></script>
+  <script src="js/i18n.js" defer></script>
 </head>
 <body class="dash-page">
 
@@ -23,9 +27,7 @@
 
     <!-- ================= SIDEBAR ================= -->
     <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
-      <a href="index.html" class="sidebar-brand" aria-label="CropCare AI home">
-        <img src="assets/images/cropcare-logo.png" alt="CropCare AI logo" class="sidebar-logo">
-      </a>
+      <a href="index.html" class="sidebar-brand" aria-label="CropCare AI home"><img src="assets/images/cropcare-mark.png" alt="" class="brand-mark" width="46" height="38"><span class="brand-name">CropCare<b>AI</b></span></a>
 
       <p class="sidebar-role">Admin Panel</p>
 
@@ -89,10 +91,10 @@
 
         <!-- Demo banner -->
         <div class="demo-banner" role="note">
-          <i class="fa-solid fa-flask" aria-hidden="true"></i>
+          <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
           <span>
-            <strong>Demo data.</strong> All numbers and records on this page are sample values.
-            Access control and real data will be added after the backend is connected.
+            <strong>Preview.</strong> This panel shows the planned layout.
+            Live data and access control will be added once the backend and database are connected.
           </span>
         </div>
 

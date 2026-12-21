@@ -244,6 +244,24 @@
     });
   }
 
+  // ---------- 9a. Keep a record on this device (until the database is connected) ----------
+  function saveToHistory(result, crop) {
+    if (!window.CropCareStore || result.is_demo) return;   // placeholder results are never saved
+
+    const cropName = String(result.crop || crop || '');
+    const copy = Object.assign({}, result);
+    delete copy.imageData;                                 // keep the saved record small
+
+    window.CropCareStore.add({
+      id: Date.now(),
+      crop: cropName.charAt(0).toUpperCase() + cropName.slice(1),
+      disease: result.disease || 'Unknown',
+      severity: result.severity || 'Unknown',
+      date: new Date().toISOString(),
+      result: copy
+    });
+  }
+
   // ---------- 9. Analyze: send the photo to the backend ----------
   analyzeBtn.addEventListener('click', async function () {
     clearMessage();
@@ -282,6 +300,7 @@
       const result = await response.json();
       result.imageData = await makeSmallImageDataUrl(selectedImage);
       sessionStorage.setItem('cropcareResult', JSON.stringify(result));
+      saveToHistory(result, crop);
 
       window.location.href = 'result.html';
 

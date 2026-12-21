@@ -9,10 +9,14 @@
   <meta name="author" content="CropCare AI – Thal University Bhakkar">
   <meta name="theme-color" content="#123D2B">
 
-  <link rel="icon" href="assets/images/cropcare-logo.png" type="image/png">
+  <link rel="icon" href="assets/images/cropcare-mark.png" type="image/png">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/rtl.css">
+  <script>try{if(localStorage.getItem('cropcareLang')==='ur'){var d=document.documentElement;d.lang='ur';d.dir='rtl';}}catch(e){}</script>
+  <script src="js/lang-ur.js" defer></script>
+  <script src="js/i18n.js" defer></script>
 </head>
 
 <body>
@@ -23,9 +27,7 @@
   <header class="site-header">
     <nav class="navbar container" aria-label="Main navigation">
 
-      <a href="index.html" class="brand" aria-label="CropCare AI home">
-        <img src="assets/images/cropcare-logo.png" alt="CropCare AI logo" class="brand-logo" width="160" height="48">
-      </a>
+      <a href="index.html" class="brand" aria-label="CropCare AI home"><img src="assets/images/cropcare-mark.png" alt="" class="brand-mark" width="46" height="38"><span class="brand-name">CropCare<b>AI</b></span></a>
 
       <button class="menu-toggle" id="menuToggle" type="button"
               aria-label="Open navigation menu" aria-expanded="false" aria-controls="primaryNav">
@@ -53,7 +55,7 @@
 
         <div class="hero-text">
           <span class="badge-dark">Academic Prototype · Thal University Bhakkar</span>
-          <h1 id="hero-title">Healthy Crops,<br>Better Tomorrow</h1>
+          <h1 id="hero-title">Healthy Crops,<br><em>Better Tomorrow</em></h1>
           <p class="hero-lead">
             AI-powered solution for crop disease detection and smart advisory,
             built for wheat and sugarcane farmers in Bhakkar.
@@ -69,7 +71,7 @@
         <div class="hero-visual" aria-hidden="true">
           <div class="hero-art">
             <div class="hero-art-circle">
-              <i class="fa-solid fa-wheat-awn"></i>
+              <img src="assets/images/cropcare-mark.png" alt="" width="256" height="209">
             </div>
             <div class="hero-chip chip-1">
               <i class="fa-solid fa-check" aria-hidden="true"></i> Early detection
@@ -77,9 +79,24 @@
             <div class="hero-chip chip-2">
               <i class="fa-solid fa-volume-high" aria-hidden="true"></i> Urdu advisory
             </div>
+            <div class="hero-chip chip-3">
+              <i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Severity estimate
+            </div>
           </div>
         </div>
 
+      </div>
+    </section>
+
+    <!-- ================= FACTS ================= -->
+    <section class="facts-strip" aria-label="CropCare AI at a glance">
+      <div class="container">
+        <div class="facts-grid">
+          <div class="fact"><strong>2</strong><span>Crops supported</span></div>
+          <div class="fact"><strong>9</strong><span>Disease and healthy classes</span></div>
+          <div class="fact"><strong>3</strong><span>Severity levels</span></div>
+          <div class="fact"><strong>Urdu</strong><span>Voice advisory</span></div>
+        </div>
       </div>
     </section>
 
@@ -87,6 +104,7 @@
     <section class="section" id="crops" aria-labelledby="crops-title">
       <div class="container">
         <header class="section-header">
+          <span class="eyebrow">Supported crops</span>
           <h2 id="crops-title" class="section-title">Crops We Support</h2>
           <p class="section-subtitle">Focused on the major crops of the Bhakkar region.</p>
         </header>
@@ -122,6 +140,7 @@
     <section class="section section-cream" id="how-it-works" aria-labelledby="how-title">
       <div class="container">
         <header class="section-header">
+          <span class="eyebrow">Simple process</span>
           <h2 id="how-title" class="section-title">How It Works</h2>
           <p class="section-subtitle">From a leaf photo to practical advice in four steps.</p>
         </header>
@@ -158,6 +177,7 @@
     <section class="section" id="features" aria-labelledby="features-title">
       <div class="container">
         <header class="section-header">
+          <span class="eyebrow">What you get</span>
           <h2 id="features-title" class="section-title">Key Features</h2>
           <p class="section-subtitle">Built for farmers with limited technical experience.</p>
         </header>
@@ -178,7 +198,7 @@
           <article class="card feature-card">
             <div class="feature-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></div>
             <h3>Trusted Advisory</h3>
-            <p>Guidance drawn from a curated agricultural knowledge base.</p>
+            <p>Treatment guidance for supported conditions, with the knowledge base still being verified.</p>
           </article>
 
           <article class="card feature-card">
@@ -190,7 +210,7 @@
           <article class="card feature-card">
             <div class="feature-icon" aria-hidden="true"><i class="fa-solid fa-clock-rotate-left"></i></div>
             <h3>Diagnosis History</h3>
-            <p>Save and review previous reports at any time.</p>
+            <p>Review the checks you have run on this device. Cloud-synced history arrives with the database.</p>
           </article>
 
           <article class="card feature-card">
@@ -230,9 +250,7 @@
     <div class="container footer-grid">
 
       <div class="footer-brand">
-        <div class="footer-logo-wrap">
-          <img src="assets/images/cropcare-logo.png" alt="CropCare AI logo" width="160" height="48" loading="lazy">
-        </div>
+        <a href="index.html" class="brand" aria-label="CropCare AI home"><img src="assets/images/cropcare-mark.png" alt="" class="brand-mark" width="46" height="38"><span class="brand-name">CropCare<b>AI</b></span></a>
         <p>AI-powered crop health assistant for the farmers of Bhakkar.</p>
       </div>
 

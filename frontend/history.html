@@ -7,13 +7,17 @@
   <meta name="description" content="Review your previous CropCare AI crop diagnosis reports.">
   <meta name="theme-color" content="#123D2B">
 
-  <link rel="icon" href="assets/images/cropcare-logo.png" type="image/png">
+  <link rel="icon" href="assets/images/cropcare-mark.png" type="image/png">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/diagnosis.css">
   <link rel="stylesheet" href="css/result.css">
   <link rel="stylesheet" href="css/history.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/rtl.css">
+  <script>try{if(localStorage.getItem('cropcareLang')==='ur'){var d=document.documentElement;d.lang='ur';d.dir='rtl';}}catch(e){}</script>
+  <script src="js/lang-ur.js" defer></script>
+  <script src="js/i18n.js" defer></script>
 </head>
 
 <body class="dash-page">
@@ -24,9 +28,7 @@
 
     <!-- ================= SIDEBAR ================= -->
     <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
-      <a href="index.html" class="sidebar-brand" aria-label="CropCare AI home">
-        <img src="assets/images/cropcare-logo.png" alt="CropCare AI logo" class="sidebar-logo">
-      </a>
+      <a href="index.html" class="sidebar-brand" aria-label="CropCare AI home"><img src="assets/images/cropcare-mark.png" alt="" class="brand-mark" width="46" height="38"><span class="brand-name">CropCare<b>AI</b></span></a>
 
       <nav>
         <ul class="sidebar-nav">
@@ -74,16 +76,11 @@
 
       <main id="history-main" class="dash-content">
 
-        <header class="advisory-header">
+        <header class="diag-header">
           <h1>Diagnosis history</h1>
-          <p class="advisory-for">Review your previous crop checks. Use search and filters to find a report.</p>
+          <p>Review the crop checks saved on this device. Use search and filters to find a report.</p>
         </header>
 
-        <!-- Demo label -->
-        <p class="demo-tag" id="demoTag" hidden>
-          <i class="fa-solid fa-flask" aria-hidden="true"></i>
-          Demo records. Real history will appear after the database is connected.
-        </p>
 
         <!-- ============ SEARCH AND FILTERS ============ -->
         <section class="history-tools" aria-label="Search and filter reports">

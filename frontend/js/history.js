@@ -1,31 +1,17 @@
 /* =========================================================
    CropCare AI – history.js
-   1. Demo records (replace with MySQL data later)
+   1. Read the checks saved on this device (CropCareStore, from dashboard.js)
    2. Search by disease or crop
    3. Filter by crop and severity
    4. Show records in a table (tablet and laptop) and cards (phone)
    5. Show count and empty state
    6. "View report" opens result.html
 
-   NOTE: All records are DEMO data. Nothing is saved here.
+   Until the MySQL history is connected, records come from this browser only.
    ========================================================= */
 
 (function () {
   'use strict';
-
-  // ---------- Settings ----------
-  // true  = show demo records
-  // false = show the "no reports" message
-  const SHOW_DEMO_DATA = true;
-
-  // ---------- Demo records (replace with backend data later) ----------
-  const DEMO_RECORDS = [
-    { id: 1, crop: 'Wheat',     disease: 'Yellow / Stripe Rust', severity: 'Moderate', date: '12 Nov 2026' },
-    { id: 2, crop: 'Sugarcane', disease: 'Red Rot',              severity: 'Severe',   date: '10 Nov 2026' },
-    { id: 3, crop: 'Wheat',     disease: 'Healthy',              severity: 'Mild',     date: '05 Nov 2026' },
-    { id: 4, crop: 'Sugarcane', disease: 'Mosaic',               severity: 'Mild',     date: '28 Oct 2026' },
-    { id: 5, crop: 'Wheat',     disease: 'Powdery Mildew',       severity: 'Moderate', date: '20 Oct 2026' }
-  ];
 
   // ---------- Element references ----------
   const tableBody     = document.getElementById('historyTableBody');
@@ -33,7 +19,6 @@
   const emptyState    = document.getElementById('emptyState');
   const emptyText     = document.getElementById('emptyText');
   const resultCount   = document.getElementById('resultCount');
-  const demoTag       = document.getElementById('demoTag');
 
   const searchInput    = document.getElementById('searchInput');
   const cropFilter     = document.getElementById('cropFilter');
@@ -42,8 +27,10 @@
 
   if (!tableBody || !cardList) return;   // safety check
 
-  // ---------- Helpers ----------
+  const store = window.CropCareStore;
+  const records = store ? store.all() : [];
 
+  // ---------- Helpers ----------
   function cropIcon(crop) {
     return crop === 'Wheat' ? 'fa-wheat-awn' : 'fa-leaf';
   }
@@ -52,8 +39,18 @@
     return 'sev-' + String(severity).toLowerCase();
   }
 
-  function viewUrl(record) {
-    return 'result.html?id=' + encodeURIComponent(record.id);
+  function formatDate(record) {
+    return store ? store.formatDate(record.date) : '--';
+  }
+
+  function createViewButton(record) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'view-link';
+    button.innerHTML = '<i class="fa-solid fa-eye" aria-hidden="true"></i> View report';
+    button.setAttribute('aria-label', 'View report: ' + record.crop + ', ' + record.disease);
+    button.addEventListener('click', function () { store.open(record); });
+    return button;
   }
 
   // Table row (tablets and laptops)
@@ -78,15 +75,10 @@
     severityCell.appendChild(badge);
 
     const dateCell = document.createElement('td');
-    dateCell.textContent = record.date;
+    dateCell.textContent = formatDate(record);
 
     const actionCell = document.createElement('td');
-    const link = document.createElement('a');
-    link.className = 'view-link';
-    link.href = viewUrl(record);
-    link.setAttribute('aria-label', 'View report: ' + record.disease + ', ' + record.crop + ', ' + record.date);
-    link.innerHTML = '<i class="fa-solid fa-eye" aria-hidden="true"></i> View';
-    actionCell.appendChild(link);
+    actionCell.appendChild(createViewButton(record));
 
     tr.appendChild(cropCell);
     tr.appendChild(diseaseCell);
@@ -135,19 +127,13 @@
 
     const date = document.createElement('span');
     date.className = 'history-date';
-    date.textContent = record.date;
+    date.textContent = formatDate(record);
 
     meta.appendChild(badge);
     meta.appendChild(date);
 
-    const link = document.createElement('a');
-    link.className = 'view-link';
-    link.href = viewUrl(record);
-    link.setAttribute('aria-label', 'View report: ' + record.disease + ', ' + record.crop + ', ' + record.date);
-    link.innerHTML = '<i class="fa-solid fa-eye" aria-hidden="true"></i> View report';
-
     bottom.appendChild(meta);
-    bottom.appendChild(link);
+    bottom.appendChild(createViewButton(record));
 
     li.appendChild(top);
     li.appendChild(bottom);
@@ -160,7 +146,7 @@
     const crop = cropFilter.value;
     const severity = severityFilter.value;
 
-    return DEMO_RECORDS.filter(function (record) {
+    return records.filter(function (record) {
       const matchesSearch =
         query === '' ||
         record.disease.toLowerCase().includes(query) ||
@@ -178,32 +164,30 @@
     tableBody.innerHTML = '';
     cardList.innerHTML = '';
 
-    if (!SHOW_DEMO_DATA) {
+    if (records.length === 0) {
       emptyState.hidden = false;
       emptyText.textContent = 'No reports yet. Start your first diagnosis to see it here.';
       resultCount.textContent = '';
-      demoTag.hidden = true;
       return;
     }
 
-    demoTag.hidden = false;
-    const records = getFilteredRecords();
+    const shown = getFilteredRecords();
 
-    if (records.length === 0) {
+    if (shown.length === 0) {
       emptyState.hidden = false;
       emptyText.textContent = 'No reports match your search or filters. Try a different option.';
-      resultCount.textContent = 'Showing 0 reports';
+      resultCount.textContent = 'Showing 0 of ' + records.length + ' reports';
       return;
     }
 
     emptyState.hidden = true;
 
-    records.forEach(function (record) {
+    shown.forEach(function (record) {
       tableBody.appendChild(createRow(record));
       cardList.appendChild(createCard(record));
     });
 
-    resultCount.textContent = 'Showing ' + records.length + ' of ' + DEMO_RECORDS.length + ' reports';
+    resultCount.textContent = 'Showing ' + shown.length + ' of ' + records.length + ' reports';
   }
 
   // ---------- Events ----------

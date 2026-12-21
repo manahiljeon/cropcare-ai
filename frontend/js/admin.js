@@ -1,13 +1,13 @@
 /* =========================================================
    CropCare AI – admin.js
-   1. Demo stats (replace with backend counts later)
-   2. Demo knowledge documents
+   1. Placeholder stats (replace with backend counts later)
+   2. Knowledge documents (empty until the knowledge base exists)
    3. Disease classes from the approved proposal
    4. Demo brand lookup entries (all pending, no real brand names)
    5. Demo feedback
    6. Render all tables and lists safely
 
-   NOTE: All data here is DEMO data.
+   NOTE: Nothing here is real data yet.
    No brand names are written until they are verified.
    ========================================================= */
 
@@ -24,10 +24,7 @@
   };
 
   // ---------- 2. Demo knowledge documents ----------
-  const DEMO_DOCUMENTS = [
-    { name: 'Wheat disease extension guide (draft)', source: 'Agriculture Dept. (pending)', crop: 'Wheat', status: 'draft' },
-    { name: 'Sugarcane disease notes (draft)', source: 'Research paper (pending)', crop: 'Sugarcane', status: 'draft' }
-  ];
+  const DEMO_DOCUMENTS = [];  // documents appear once the knowledge base is built
 
   // ---------- 3. Disease classes from the approved proposal ----------
   const DISEASE_CLASSES = [
@@ -43,14 +40,10 @@
   ];
 
   // ---------- 4. Demo brand lookup (no real brand names yet) ----------
-  const DEMO_BRANDS = [
-    { generic: 'Example fungicide (generic name)', brand: 'Pending verification', status: 'pending' }
-  ];
+  const DEMO_BRANDS = [];     // brands are added only after expert verification
 
   // ---------- 5. Demo feedback ----------
-  const DEMO_FEEDBACK = [
-    { user: 'Demo user', date: '12 Nov 2026', text: 'Sample feedback: the result page is easy to understand.' }
-  ];
+  const DEMO_FEEDBACK = [];   // no feedback collected yet
 
   // ---------- Helpers ----------
 
@@ -87,6 +80,17 @@
     return td;
   }
 
+  // A single message row for an empty table
+  function emptyRow(body, columns, text) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = columns;
+    td.className = 'empty-row';
+    td.textContent = text;
+    tr.appendChild(td);
+    body.appendChild(tr);
+  }
+
   // ---------- 6. Render functions ----------
 
   function renderStats() {
@@ -100,6 +104,11 @@
     const body = document.getElementById('documentsBody');
     if (!body) return;
     body.innerHTML = '';
+
+    if (DEMO_DOCUMENTS.length === 0) {
+      emptyRow(body, 5, 'No knowledge documents yet.');
+      return;
+    }
 
     DEMO_DOCUMENTS.forEach(function (doc) {
       const tr = document.createElement('tr');
@@ -131,6 +140,11 @@
     const body = document.getElementById('brandsBody');
     if (!body) return;
     body.innerHTML = '';
+
+    if (DEMO_BRANDS.length === 0) {
+      emptyRow(body, 4, 'No verified brands yet. Entries are added after expert verification.');
+      return;
+    }
 
     DEMO_BRANDS.forEach(function (item) {
       const tr = document.createElement('tr');

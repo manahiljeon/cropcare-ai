@@ -1,7 +1,7 @@
 /* =========================================================
    CropCare AI – auth.js (login.html and register.html)
    LOGIN: calls POST /api/auth/login on the backend.
-   REGISTER: demo only (API comes with MySQL).
+   REGISTER: form validation only (API comes with MySQL).
    ========================================================= */
 
 (function () {
@@ -152,7 +152,7 @@
     });
   }
 
-  // ---------- REGISTER (demo until MySQL is connected) ----------
+  // ---------- REGISTER (validation only until MySQL is connected) ----------
   const registerForm = document.getElementById('registerForm');
 
   if (registerForm) {
@@ -219,8 +219,8 @@
       setLoading(registerBtn, true);
       setTimeout(function () {
         setLoading(registerBtn, false);
-        showFormMessage('error',
-          'Registration is not connected to the database yet. Use the demo login: test@cropcare.com / Test1234');
+        showFormMessage('info',
+          'Account creation will be enabled once the database is connected. For now, please log in with the test account shared by your project team.');
       }, 1000);
     });
   }
